@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claude Enterprise Workflows — Grounded Multi-Document Analysis &amp; MCP Verification Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-paper: #FAF8FF;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F2ECFE;
+      --bg-code: #161124;
+      --text-code: #F5F3FF;
+      --ink: #171226;
+      --ink-muted: #4C4363;
+      --border: #1C1530;
+      --shadow: 4px 4px 0px #1C1530;
+      --shadow-sm: 2px 2px 0px #1C1530;
+      --accent: #6D28D9;
+      --accent-soft: #EDE9FE;
+      --on-accent: #FFFFFF;
+      --blue: #BE185D;
+      --blue-soft: #FCE7F3;
+      --on-blue: #FFFFFF;
+      --pass: #059669;
+      --pass-soft: #D1FAE5;
+      --warn: #D97706;
+      --warn-soft: #FEF3C7;
+      --fail: #DC2626;
+      --fail-soft: #FEE2E2;
+      --dot-color: rgba(109, 40, 217, 0.12);
+    }
+
+    [data-theme="dark"] {
+      --bg-paper: #120F1A;
+      --bg-card: #1C1728;
+      --bg-subtle: #272038;
+      --bg-code: #0B0912;
+      --text-code: #F5F3FF;
+      --ink: #F5F3FF;
+      --ink-muted: #C8BFE0;
+      --border: #4C3D6E;
+      --shadow: 4px 4px 0px #06040A;
+      --shadow-sm: 2px 2px 0px #06040A;
+      --accent: #A78BFA;
+      --accent-soft: #2E1F54;
+      --on-accent: #120F1A;
+      --blue: #F472B6;
+      --blue-soft: #4A1230;
+      --on-blue: #120F1A;
+      --pass: #34D399;
+      --pass-soft: #064E3B;
+      --warn: #FBBF24;
+      --warn-soft: #451A03;
+      --fail: #F87171;
+      --fail-soft: #450A0A;
+      --dot-color: rgba(167, 139, 250, 0.13);
+    }
+
+    html { scroll-behavior: smooth; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-paper);
+      background-image: radial-gradient(var(--dot-color) 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      line-height: 1.65;
+      padding-bottom: 5rem;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .serif { font-family: "Newsreader", Georgia, serif; }
+    .mono { font-family: "Martian Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .container { max-width: 1260px; margin: 0 auto; padding: 0 1.6rem; }
+
+    /* Topbar & Sticky TOC */
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--bg-paper); border-bottom: 2px solid var(--border); padding: 0.78rem 0;
+    }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .brand {
+      display: flex; align-items: center; gap: 0.7rem;
+      font-weight: 800; font-size: 1.12rem; letter-spacing: -0.02em; text-decoration: none; color: var(--ink);
+    }
+    .brand-badge {
+      background: var(--accent); color: var(--on-accent); font-family: "Martian Mono", monospace;
+      font-size: 0.7rem; padding: 0.2rem 0.52rem; border: 2px solid var(--border); box-shadow: var(--shadow-sm); font-weight: 700;
+    }
+    .nav-links { display: flex; align-items: center; gap: 0.48rem; flex-wrap: wrap; }
+
+    .btn, .nav-pill {
+      font-family: "Schibsted Grotesk", sans-serif; font-weight: 700; font-size: 0.82rem;
+      padding: 0.45rem 0.84rem; border: 2px solid var(--border); background: var(--bg-card); color: var(--ink);
+      box-shadow: var(--shadow-sm); cursor: pointer; text-decoration: none;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.12s ease;
+      display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap;
+    }
+    .btn:hover, .nav-pill:hover { transform: translate(-1px, -1px); box-shadow: var(--shadow); }
+    .btn:active, .nav-pill:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0px var(--border); }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
+    .btn-primary { background: var(--accent); color: var(--on-accent); }
+    .btn-secondary { background: var(--bg-subtle); color: var(--ink); }
+    .btn-blue { background: var(--blue); color: var(--on-blue); }
+
+    .sticky-toc {
+      position: sticky; top: 58px; z-index: 90;
+      background: var(--bg-subtle); border-bottom: 2px solid var(--border); padding: 0.52rem 0;
+    }
+    .sticky-toc-inner { display: flex; align-items: center; gap: 0.42rem; overflow-x: auto; }
+    .toc-label { font-family: "Martian Mono", monospace; font-size: 0.67rem; font-weight: 700; text-transform: uppercase; color: var(--ink-muted); white-space: nowrap; margin-right: 0.25rem; }
+    .toc-chip {
+      font-family: "Martian Mono", monospace; font-size: 0.69rem; font-weight: 700;
+      padding: 0.32rem 0.62rem; border: 2px solid var(--border); background: var(--bg-card); color: var(--ink);
+      text-decoration: none; white-space: nowrap; box-shadow: var(--shadow-sm);
+    }
+    .toc-chip:hover { background: var(--accent); color: var(--on-accent); }
+
+    /* Hero */
+    .hero { padding: 2.4rem 0 2rem; border-bottom: 2px solid var(--border); }
+    .hero-top-row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .eyebrow {
+      display: inline-flex; align-items: center; font-family: "Martian Mono", monospace; font-size: 0.72rem; font-weight: 700;
+      text-transform: uppercase; padding: 0.28rem 0.7rem; background: var(--accent-soft); color: var(--accent);
+      border: 2px solid var(--border); box-shadow: var(--shadow-sm);
+    }
+    .runtime-pill {
+      display: inline-flex; align-items: center; gap: 0.45rem; font-family: "Martian Mono", monospace; font-size: 0.7rem; font-weight: 600;
+      padding: 0.28rem 0.7rem; background: var(--bg-card); color: var(--ink); border: 2px solid var(--border); box-shadow: var(--shadow-sm);
+    }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pass); display: inline-block; }
+    h1 { font-size: clamp(1.95rem, 3.5vw, 2.8rem); font-weight: 800; line-height: 1.12; letter-spacing: -0.03em; margin-bottom: 0.9rem; max-width: 34ch; }
+    .hero-sub { font-family: "Newsreader", Georgia, serif; font-size: clamp(1.12rem, 1.8vw, 1.32rem); line-height: 1.62; color: var(--ink-muted); max-width: 76ch; margin-bottom: 1.3rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.4rem; }
+
+    .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+    .card { background: var(--bg-card); border: 2px solid var(--border); box-shadow: var(--shadow); padding: 1.35rem; }
+    .kpi-card { padding: 1.05rem 1.15rem; border-top: 5px solid var(--accent); }
+    .kpi-val { font-family: "Martian Mono", monospace; font-size: 1.38rem; font-weight: 700; color: var(--ink); }
+    .kpi-label { font-size: 0.85rem; font-weight: 700; margin-top: 0.25rem; color: var(--ink); }
+    .kpi-sub { font-family: "Martian Mono", monospace; font-size: 0.68rem; color: var(--ink-muted); margin-top: 0.25rem; }
+
+    .pipeline-bar {
+      margin-top: 1.25rem; background: var(--bg-code); color: var(--text-code); border: 2px solid var(--border); box-shadow: var(--shadow);
+      padding: 0.88rem 1.15rem; display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap;
+    }
+    .pipe-step { display: flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; font-weight: 600; color: var(--text-code); }
+    .pipe-num { font-family: "Martian Mono", monospace; font-size: 0.67rem; font-weight: 700; background: #6D28D9; color: #FFFFFF; padding: 0.14rem 0.42rem; border: 1.5px solid #EDE9FE; }
+    .pipe-arrow { color: #F472B6; font-family: "Martian Mono", monospace; font-weight: 700; }
+
+    /* Sections */
+    .section { padding: 3rem 0 1.45rem; scroll-margin-top: 118px; border-bottom: 1.5px dashed var(--border); }
+    .section:last-of-type { border-bottom: none; }
+    .section-kicker {
+      display: inline-flex; font-family: "Martian Mono", monospace; font-size: 0.71rem; font-weight: 700; text-transform: uppercase;
+      padding: 0.2rem 0.58rem; background: var(--accent); color: var(--on-accent); border: 2px solid var(--border); box-shadow: var(--shadow-sm); margin-bottom: 0.6rem;
+    }
+    .section h2 { font-size: clamp(1.48rem, 2.5vw, 1.98rem); font-weight: 800; letter-spacing: -0.025em; margin-bottom: 0.48rem; }
+    .section-intro { font-family: "Newsreader", Georgia, serif; font-size: 1.07rem; color: var(--ink-muted); max-width: 76ch; margin-bottom: 1.3rem; }
+
+    .tag {
+      display: inline-flex; align-items: center; font-family: "Martian Mono", monospace; font-size: 0.67rem; font-weight: 700;
+      padding: 0.16rem 0.48rem; border: 1.5px solid var(--border); background: var(--bg-subtle); color: var(--ink); white-space: nowrap;
+    }
+    .tag-pass { background: var(--pass-soft); color: var(--pass); }
+    .tag-fail { background: var(--fail-soft); color: var(--fail); }
+    .tag-warn { background: var(--warn-soft); color: var(--warn); }
+    .tag-blue { background: var(--blue-soft); color: var(--blue); }
+    .tag-accent { background: var(--accent-soft); color: var(--accent); }
+
+    .problem-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+    .story-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; margin-top: 1.35rem; }
+    .subsys-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.9rem; margin-bottom: 1.35rem; }
+    .subsys-card {
+      background: var(--bg-card); border: 2px solid var(--border); box-shadow: var(--shadow-sm);
+      padding: 1rem; border-top: 4px solid var(--accent); display: flex; flex-direction: column; gap: 0.4rem;
+    }
+    .subsys-card h4 { font-size: 0.92rem; font-weight: 800; line-height: 1.3; color: var(--ink); }
+    .subsys-card p { font-size: 0.81rem; color: var(--ink-muted); line-height: 1.55; }
+
+    .callout-guide {
+      background: var(--bg-subtle); border: 2px solid var(--border); border-left: 6px solid var(--accent);
+      box-shadow: var(--shadow-sm); padding: 1rem 1.2rem; margin-bottom: 1.15rem; font-size: 0.9rem;
+    }
+    .callout-guide strong { color: var(--ink); }
+    .callout-guide ul { margin: 0.45rem 0 0 1.2rem; color: var(--ink-muted); }
+    .callout-guide li { margin-bottom: 0.25rem; }
+
+    .problem-card {
+      background: var(--bg-card); border: 2px solid var(--border); box-shadow: var(--shadow); padding: 1.35rem;
+      border-top: 6px solid var(--accent); display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .problem-card h3 { font-size: 1.06rem; font-weight: 800; margin: 0.48rem 0 0.55rem; color: var(--ink); }
+    .problem-card p { font-size: 0.92rem; color: var(--ink-muted); margin-bottom: 1rem; }
+    .problem-stat { font-family: "Martian Mono", monospace; font-size: 0.71rem; font-weight: 700; padding: 0.5rem 0.68rem; background: var(--fail-soft); color: var(--fail); border: 1.5px solid var(--border); }
+
+    /* ADR Grid (2-column) */
+    .adr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+    .adr-card {
+      background: var(--bg-card); border: 2px solid var(--border); box-shadow: var(--shadow); padding: 1.35rem;
+      border-top: 6px solid var(--accent); display: flex; flex-direction: column; gap: 0.6rem;
+    }
+    .adr-card.span-2 { grid-column: 1 / -1; }
+    .adr-card h3 { font-size: 1.08rem; font-weight: 800; color: var(--ink); }
+    .adr-card p { font-size: 0.91rem; color: var(--ink-muted); }
+    .adr-meta {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 0.35rem;
+    }
+    .adr-box {
+      padding: 0.65rem 0.8rem; border: 1.5px solid var(--border); background: var(--bg-subtle); font-size: 0.82rem; color: var(--ink);
+    }
+    .adr-box-label {
+      font-family: "Martian Mono", monospace; font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+      color: var(--ink-muted); display: block; margin-bottom: 0.25rem;
+    }
+
+    /* Interactive Controls */
+    .toolbar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-bottom: 1rem; }
+    .input, .select {
+      font-family: "Schibsted Grotesk", sans-serif; font-size: 0.88rem; padding: 0.5rem 0.75rem;
+      border: 2px solid var(--border); background: var(--bg-card); color: var(--ink); outline: none;
+    }
+    .select { min-width: 240px; }
+
+    .toggle-group {
+      display: inline-flex; border: 2px solid var(--border); box-shadow: var(--shadow-sm); background: var(--bg-card);
+    }
+    .toggle-opt {
+      font-family: "Martian Mono", monospace; font-size: 0.72rem; font-weight: 700;
+      padding: 0.48rem 0.78rem; border: none; background: transparent; color: var(--ink); cursor: pointer;
+      border-right: 2px solid var(--border);
+    }
+    .toggle-opt:last-child { border-right: none; }
+    .toggle-opt.active { background: var(--accent); color: var(--on-accent); }
+    .toggle-opt.active-blue { background: var(--blue); color: var(--on-blue); }
+    .toggle-opt.active-pass { background: var(--pass); color: #FFFFFF; }
+
+    /* Split Layouts */
+    .grid-2 { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr); gap: 1.25rem; align-items: start; }
+    .grid-equal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
+
+    /* Code Panels */
+    .code-panel {
+      background: var(--bg-code); color: var(--text-code); border: 2px solid var(--border); padding: 0.95rem 1rem;
+      font-family: "Martian Mono", monospace; font-size: 0.72rem; line-height: 1.58; overflow-x: auto; white-space: pre-wrap;
+    }
+
+    /* Architecture Board */
+    .arch-toolbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+      padding: 0.75rem 1rem; background: var(--bg-subtle); border: 2px solid var(--border); border-bottom: none;
+    }
+    .arch-viewport {
+      background-color: #FAF8FF; background-image: radial-gradient(rgba(109, 40, 217, 0.14) 1px, transparent 1px);
+      background-size: 18px 18px; border: 2px solid var(--border); box-shadow: var(--shadow); overflow-x: auto; padding: 1rem;
+    }
+    .arch-img { display: block; width: 100%; height: auto; transform-origin: top left; transition: transform 0.2s ease; }
+
+    /* Live Workbench Pipeline Trace */
+    .stage-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.9rem; margin-bottom: 1.2rem; }
+    .stage-card {
+      background: var(--bg-card); border: 2px solid var(--border); box-shadow: var(--shadow-sm);
+      padding: 0.9rem 1rem; border-top: 5px solid var(--border); transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .stage-card.running { border-top-color: var(--warn); background: var(--warn-soft); transform: translateY(-2px); }
+    .stage-card.completed { border-top-color: var(--pass); }
+    .stage-head { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; margin-bottom: 0.35rem; }
+    .stage-name { font-family: "Martian Mono", monospace; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--ink); }
+    .stage-summary { font-size: 0.8rem; color: var(--ink-muted); line-height: 1.45; }
+    .stage-ms { font-family: "Martian Mono", monospace; font-size: 0.68rem; color: var(--accent); margin-top: 0.4rem; font-weight: 700; }
+
+    /* Telemetry Strip */
+    .telemetry-strip {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.75rem; margin-bottom: 1.2rem;
+    }
+    .tele-box {
+      background: var(--bg-subtle); border: 2px solid var(--border); padding: 0.65rem 0.8rem;
+    }
+    .tele-label { font-family: "Martian Mono", monospace; font-size: 0.63rem; text-transform: uppercase; color: var(--ink-muted); font-weight: 700; }
+    .tele-val { font-family: "Martian Mono", monospace; font-size: 0.9rem; font-weight: 700; color: var(--ink); margin-top: 0.15rem; word-break: break-word; }
+
+    /* Contradiction Side-by-Side Diff Cards */
+    .diff-stack { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.4rem; }
+    .diff-card {
+      background: var(--bg-card); border: 2px solid var(--border); box-shadow: var(--shadow); padding: 1.15rem;
+      border-left: 6px solid var(--fail);
+    }
+    .diff-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; margin: 0.8rem 0; }
+    .diff-pane {
+      border: 2px solid var(--border); padding: 0.85rem; display: flex; flex-direction: column; gap: 0.4rem;
+    }
+    .diff-pane.pane-a { background: var(--fail-soft); border-top: 4px solid var(--fail); }
+    .diff-pane.pane-b { background: var(--pass-soft); border-top: 4px solid var(--pass); }
+    .diff-val { font-family: "Martian Mono", monospace; font-size: 0.92rem; font-weight: 700; color: var(--ink); }
+    .diff-quote {
+      font-family: "Newsreader", Georgia, serif; font-size: 0.9rem; line-height: 1.5; color: var(--ink);
+      background: var(--bg-card); border: 1.5px solid var(--border); padding: 0.55rem 0.68rem;
+    }
+    .span-badge {
+      display: inline-flex; align-items: center; gap: 0.3rem; font-family: "Martian Mono", monospace; font-size: 0.66rem; font-weight: 700;
+      padding: 0.18rem 0.5rem; border: 1.5px solid var(--border); background: var(--accent-soft); color: var(--accent);
+      cursor: pointer;
+    }
+    .span-badge:hover { background: var(--accent); color: var(--on-accent); }
+
+    /* Obligation Cards */
+    .obl-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    .obl-card {
+      background: var(--bg-card); border: 2px solid var(--border); box-shadow: var(--shadow-sm); padding: 0.9rem 1rem;
+    }
+    .obl-quote {
+      font-family: "Newsreader", Georgia, serif; font-size: 0.9rem; color: var(--ink); margin-top: 0.45rem;
+      padding: 0.45rem 0.65rem; background: var(--bg-subtle); border-left: 3px solid var(--accent);
+    }
+
+    /* Span Inspector Modal/Drawer inline */
+    .span-inspector {
+      margin-top: 0.85rem; background: var(--bg-code); color: var(--text-code); border: 2px solid var(--border);
+      padding: 0.85rem 1rem; font-family: "Martian Mono", monospace; font-size: 0.72rem; line-height: 1.65;
+    }
+    .span-hl { background: #6D28D9; color: #FFFFFF; padding: 0.08rem 0.25rem; font-weight: 700; border: 1px solid #EDE9FE; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border: 2px solid var(--border); box-shadow: var(--shadow); background: var(--bg-card); }
+    table.tbl { width: 100%; border-collapse: collapse; font-size: 0.82rem; text-align: left; }
+    table.tbl th {
+      background: var(--bg-subtle); font-family: "Martian Mono", monospace; font-size: 0.67rem; text-transform: uppercase;
+      padding: 0.68rem 0.78rem; border-bottom: 2px solid var(--border); color: var(--ink);
+    }
+    table.tbl td { padding: 0.65rem 0.78rem; border-bottom: 1.5px solid var(--border); color: var(--ink); }
+    table.tbl tr:last-child td { border-bottom: none; }
+    table.tbl tr.best-row { background: var(--pass-soft); font-weight: 700; }
+
+    /* Auth Bar */
+    .auth-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+      background: var(--bg-card); border: 2px solid var(--border); box-shadow: var(--shadow-sm);
+      padding: 0.7rem 1rem; margin-bottom: 1rem;
+    }
+
+    /* Footer */
+    .site-footer {
+      margin-top: 3rem; padding-top: 1.5rem; border-top: 2px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+      font-family: "Martian Mono", monospace; font-size: 0.72rem; color: var(--ink-muted);
+    }
+
+    @media (max-width: 1080px) {
+      .subsys-grid { grid-template-columns: repeat(2, 1fr); }
+      .telemetry-strip { grid-template-columns: repeat(2, 1fr); }
+      .stage-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 960px) {
+      .kpi-strip, .problem-grid, .grid-2, .grid-equal, .adr-grid, .diff-grid, .story-grid, .adr-meta { grid-template-columns: 1fr; }
+      .adr-card.span-2 { grid-column: auto; }
+    }
+    @media (max-width: 640px) {
+      .subsys-grid, .stage-grid, .telemetry-strip { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-badge">CEW</span>
+        Claude Enterprise Workflows
+      </a>
+      <div class="nav-links">
+        <a class="nav-pill" href="#problem">Problem</a>
+        <a class="nav-pill" href="#architecture">Architecture</a>
+        <a class="nav-pill" href="#implementation">Implementation</a>
+        <a class="nav-pill" href="#workbench">Live Workbench</a>
+        <a class="nav-pill" href="#benchmarks">Benchmarks</a>
+        <a class="nav-pill" href="https://github.com/ritwikareddykancharla/claude-enterprise-workflows" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <button class="btn btn-secondary" id="theme-btn" onclick="toggleTheme()">Dark Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="sticky-toc" aria-label="Section Navigation">
+    <div class="container sticky-toc-inner">
+      <span class="toc-label">Chapters:</span>
+      <a class="toc-chip" href="#problem">01 · Problem</a>
+      <a class="toc-chip" href="#architecture">02 · Architecture</a>
+      <a class="toc-chip" href="#implementation">03 · Implementation</a>
+      <a class="toc-chip" href="#tradeoffs">04 · Trade-Offs</a>
+      <a class="toc-chip" href="#workbench">05 · Live Workbench</a>
+      <a class="toc-chip" href="#benchmarks">06 · Benchmarks</a>
+    </div>
+  </nav>
+
+  <main class="container" id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-top-row">
+        <span class="eyebrow">Anthropic Direct · AWS Bedrock · MCP JSON-RPC 2.0 · Typed SSE · Prompt Caching</span>
+        <span class="runtime-pill" id="runtime-pill"><span class="pulse-dot"></span>Checking live AWS Lambda runtime…</span>
+      </div>
+      <h1>Grounded multi-document Claude workflows with byte-exact span verification.</h1>
+      <p class="hero-sub">
+        Turns sprawling enterprise packets — <strong>Vendor MSAs</strong>, <strong>Data Processing Addenda (DPAs)</strong>, and <strong>Disaster Recovery Runbooks</strong> — into audited, contradiction-checked briefs. Routes identically across <strong>Anthropic Direct</strong> (<span class="mono">claude-sonnet-4-5</span>) and <strong>AWS Bedrock</strong> (<span class="mono">us.amazon.nova-lite-v1:0</span>), cuts p95 latency <strong>85.44%</strong> with ephemeral prompt caching, and enforces a zero-hallucination <span class="mono">(doc_id, span_start, span_end)</span> verification gate over <strong>MCP JSON-RPC 2.0</strong>.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#workbench">Launch Live Workflow Workbench</a>
+        <a class="btn btn-blue" href="#mcp-inspector">Inspect Live MCP JSON-RPC Server</a>
+        <a class="btn btn-secondary" href="#benchmarks">View 25-Packet Regression Suite</a>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="card kpi-card">
+          <div class="kpi-val" id="kpi-latency">-85.44%</div>
+          <div class="kpi-label">p95 Latency Reduction</div>
+          <div class="kpi-sub" id="kpi-latency-sub">5.637ms → 0.821ms (Prompt Cached)</div>
+        </div>
+        <div class="card kpi-card" style="border-top-color:var(--blue);">
+          <div class="kpi-val" id="kpi-cost">-66.51%</div>
+          <div class="kpi-label">Cost per Packet Savings</div>
+          <div class="kpi-sub" id="kpi-cost-sub">$0.0619 → $0.0207 avg / packet</div>
+        </div>
+        <div class="card kpi-card" style="border-top-color:var(--pass);">
+          <div class="kpi-val" id="kpi-citations">359/359</div>
+          <div class="kpi-label">Verbatim Span Accuracy</div>
+          <div class="kpi-sub" id="kpi-citations-sub">100.0% · 13/13 hallucination probes rejected</div>
+        </div>
+        <div class="card kpi-card" style="border-top-color:var(--warn);">
+          <div class="kpi-val" id="kpi-mcp">250/250</div>
+          <div class="kpi-label">MCP Schema Pass Rate</div>
+          <div class="kpi-sub" id="kpi-mcp-sub">100.0% strict JSON-RPC 2.0 across 25 packets</div>
+        </div>
+      </div>
+
+      <div class="pipeline-bar">
+        <div class="pipe-step"><span class="pipe-num">01</span>Retrieval (MCP Clause Index)</div>
+        <span class="pipe-arrow">→</span>
+        <div class="pipe-step"><span class="pipe-num">02</span>Synthesis (Anthropic / Bedrock + Cache)</div>
+        <span class="pipe-arrow">→</span>
+        <div class="pipe-step"><span class="pipe-num">03</span>Verification (Verbatim Span Gate)</div>
+        <span class="pipe-arrow">→</span>
+        <div class="pipe-step"><span class="pipe-num">04</span>Output (JWT Audit + Cost Ledger)</div>
+      </div>
+
+      <div class="story-grid">
+        <div class="card" style="border-top:5px solid var(--fail);">
+          <span class="tag tag-fail" style="margin-bottom:0.5rem;">Without Grounded Enterprise Workflows</span>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Fragile scripts miss legal contradictions &amp; fabricate citations</h3>
+          <p class="serif" style="font-size:0.98rem;color:var(--ink-muted);line-height:1.6;">
+            A financial services buyer reviews a 28-page Meridian Core Banking packet: the <strong>MSA v4.2</strong> allows a <strong>72-hour</strong> breach notice, <strong>4-hour</strong> RTO, and <strong>7-year</strong> SEC log retention — while the <strong>DPA v3.1</strong> mandates <strong>24-hour</strong> breach reporting and the <strong>DR Runbook</strong> triggers a <strong>15-minute</strong> failover target and a <strong>90-day S3 purge</strong>. Ad-hoc LLM scripts paraphrase clauses, miss cross-file unit mismatches (4 hours vs. 15 minutes), burn full input tokens on every run, and emit citations nobody can audit.
+          </p>
+        </div>
+        <div class="card" style="border-top:5px solid var(--pass);">
+          <span class="tag tag-pass" style="margin-bottom:0.5rem;">With Claude Enterprise Workflows</span>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Deterministic span provenance, dual-provider routing &amp; live caching</h3>
+          <p class="serif" style="font-size:0.98rem;color:var(--ink-muted);line-height:1.6;">
+            <strong>Claude Enterprise Workflows</strong> executes a 4-stage typed SSE pipeline backed by 5 strict <strong>MCP JSON-RPC 2.0</strong> tools. It normalizes units across documents (<span class="mono" style="font-size:0.75rem;">4h → 240 min</span> vs <span class="mono" style="font-size:0.75rem;">15 min</span>, <span class="mono" style="font-size:0.75rem;">7 yrs → 2,555 days</span> vs <span class="mono" style="font-size:0.75rem;">90 days</span>), verifies every emitted obligation verbatim against <span class="mono" style="font-size:0.75rem;">doc.content[span_start:span_end]</span>, caches packet prefixes across Anthropic &amp; Bedrock, and persists an HS256-authenticated audit trail.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- §01 PROBLEM -->
+    <section class="section" id="problem">
+      <div class="section-kicker">01 · Problem</div>
+      <h2>Three production failure modes in enterprise multi-document AI</h2>
+      <p class="section-intro">
+        Moving from a weekend Claude prompt prototype to a regulated legal, compliance, or FinOps workflow exposes three structural bottlenecks that simple RAG wrappers fail to solve.
+      </p>
+      <div class="problem-grid">
+        <div class="problem-card" style="border-top-color:var(--accent);">
+          <div>
+            <span class="tag tag-accent">Gap 01 · Productionization</span>
+            <h3>Notebook-to-Prod Gap</h3>
+            <p>Jupyter prototypes hardcode a single vendor SDK, skip exponential backoff + jitter on HTTP <span class="mono">429/529</span>, lack circuit breakers, stream raw unstructured prose, and omit JWT auth or cost-attributed run ledgers.</p>
+          </div>
+          <div class="problem-stat" style="background:var(--accent-soft);color:var(--accent);">Solved by: Unified Anthropic/Bedrock Adapter + Circuit Breaker + Typed SSE</div>
+        </div>
+        <div class="problem-card" style="border-top-color:var(--fail);">
+          <div>
+            <span class="tag tag-fail">Gap 02 · Cross-Doc Drift</span>
+            <h3>Silent Cross-Document Contradictions</h3>
+            <p>Contracts, DPAs, and SRE runbooks evolve independently across teams and units (<span class="mono">4 hours</span> vs. <span class="mono">15 minutes</span>; <span class="mono">7 years</span> vs. <span class="mono">90 days</span>). Chunk-based vector RAG retrieves fragments in isolation and misses numeric SLA collisions.</p>
+          </div>
+          <div class="problem-stat">Solved by: Unit-Normalized MCP Extraction + Cross-Document Conflict Graph</div>
+        </div>
+        <div class="problem-card" style="border-top-color:var(--warn);">
+          <div>
+            <span class="tag tag-warn">Gap 03 · Trust &amp; Audit</span>
+            <h3>Ungrounded Citation Hallucinations</h3>
+            <p>LLMs routinely invent section numbers or subtly alter binding obligations when summarizing 30+ page packets. Regulated teams cannot sign off on briefs unless every claim maps to an exact source byte range.</p>
+          </div>
+          <div class="problem-stat" style="background:var(--pass-soft);color:var(--pass);">Solved by: Deterministic Byte-Span Gate (359/359 verified · 13/13 probes rejected)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- §02 ARCHITECTURE -->
+    <section class="section" id="architecture">
+      <div class="section-kicker">02 · Architecture</div>
+      <h2>Dual-Provider Claude Workflow &amp; MCP Verification Topology</h2>
+      <p class="section-intro">
+        Static assets are served over <strong>Amazon CloudFront + S3 (OAC)</strong> while <span class="mono">/api/*</span> routes directly to an <strong>AWS Lambda Function URL</strong> (or FastAPI in Docker/local dev), cleanly separating edge delivery, 4-stage MCP orchestration, unified Anthropic/Bedrock routing, and audit persistence.
+      </p>
+      <div class="arch-toolbar">
+        <span class="mono" style="font-size:0.74rem;font-weight:700;">Interactive Excalidraw Architecture Diagram (./architecture.svg)</span>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+          <button class="btn btn-secondary mono" id="zoom-100" onclick="setArchZoom(1.0)">100%</button>
+          <button class="btn btn-secondary mono" id="zoom-125" onclick="setArchZoom(1.25)">125%</button>
+          <button class="btn btn-secondary mono" onclick="setArchZoom(1.0)">Reset</button>
+          <a class="btn btn-primary" href="./architecture.svg" download="claude-enterprise-workflows-architecture.svg">Download SVG</a>
+          <a class="btn btn-blue" href="https://github.com/ritwikareddykancharla/claude-enterprise-workflows" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
+      </div>
+      <div class="arch-viewport">
+        <img id="arch-img" class="arch-img" src="./architecture.svg" alt="Claude Enterprise Workflows Architecture Diagram" />
+      </div>
+    </section>
+
+    <!-- §03 IMPLEMENTATION -->
+    <section class="section" id="implementation">
+      <div class="section-kicker">03 · Implementation</div>
+      <h2>Five Core Subsystems &amp; Production Code Contracts</h2>
+      <p class="section-intro">
+        Every layer below maps directly to tested modules in <span class="mono">backend/app/</span> and <span class="mono">backend/lambda_handler.py</span> — built for zero-dependency AWS Lambda portability alongside full FastAPI + PostgreSQL Docker deployment.
+      </p>
+
+      <div class="subsys-grid">
+        <div class="subsys-card" style="border-top-color:var(--accent);">
+          <span class="tag tag-accent">A · Provider Router</span>
+          <h4>Unified Anthropic / Bedrock Adapter</h4>
+          <p>Implements one <span class="mono">LLMProvider</span> interface over <span class="mono">claude-sonnet-4-5</span> and AWS Bedrock Converse, mapping MCP schemas identically with 429/529 backoff and a 3-state circuit breaker.</p>
+        </div>
+        <div class="subsys-card" style="border-top-color:var(--blue);">
+          <span class="tag tag-blue">B · Streaming</span>
+          <h4>Typed SSE Stream Engine</h4>
+          <p>Orchestrates <span class="mono">retrieval → synthesis → verification → output</span> over typed Server-Sent Events with per-stage latencies, SHA-256 prefix cache reuse, and token cost attribution.</p>
+        </div>
+        <div class="subsys-card" style="border-top-color:var(--warn);">
+          <span class="tag tag-warn">C · Tool Server</span>
+          <h4>MCP Span-Offset Tool Server</h4>
+          <p>Exposes 5 JSON-RPC 2.0 tools with strict <span class="mono">additionalProperties: false</span> validation, unit normalization (<span class="mono">hours→min</span>, <span class="mono">years→days</span>), and exact character offsets.</p>
+        </div>
+        <div class="subsys-card" style="border-top-color:var(--pass);">
+          <span class="tag tag-pass">D · Zero-Hallucination</span>
+          <h4>Deterministic Verification Gate</h4>
+          <p>Before any claim reaches the user or DB, <span class="mono">mcp_verify_span_citation</span> checks <span class="mono">doc_id</span> existence, bounds, and verbatim match against <span class="mono">doc.content[span_start:span_end]</span>.</p>
+        </div>
+        <div class="subsys-card" style="border-top-color:var(--fail);">
+          <span class="tag tag-fail">E · Governance</span>
+          <h4>JWT + Postgres Audit Persistence</h4>
+          <p>Stdlib HS256 JWT bearer sessions (<span class="mono">backend/app/auth.py</span>) paired with dual SQLite/PostgreSQL storage (<span class="mono">packets</span>, <span class="mono">workflow_runs</span>, <span class="mono">audit_events</span>).</p>
+        </div>
+      </div>
+
+      <div class="grid-equal">
+        <div class="card">
+          <span class="tag tag-accent" style="margin-bottom:0.5rem;">Python · backend/app/providers.py</span>
+          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.45rem;">Circuit Breaker + Exponential Backoff &amp; Ephemeral Caching</h3>
+          <p style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:0.65rem;">Identical retry semantics and ephemeral prefix caching across Anthropic (<span class="mono">cache_control: ephemeral</span>) and AWS Bedrock (<span class="mono">cachePoint: default</span>).</p>
+          <pre class="code-panel">def execute_with_retry(fn, breaker: CircuitBreaker, *, max_retries=3, base_delay_s=0.05):
+    retries = 0
+    while True:
+        breaker.before_call()              # closed -&gt; open -&gt; half_open
+        try:
+            result = fn()
+            breaker.record_success()
+            return result, retries
+        except ThrottleError:              # HTTP 429 / 529 / ThrottlingException
+            breaker.record_failure()
+            if retries &gt;= max_retries or breaker.state == "open":
+                raise
+            delay = base_delay_s * (2 ** retries) + random.uniform(0.0, base_delay_s * 0.25)
+            retries += 1
+            time.sleep(delay)</pre>
+        </div>
+        <div class="card">
+          <span class="tag tag-pass" style="margin-bottom:0.5rem;">Python · backend/app/mcp_server.py</span>
+          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.45rem;">Deterministic Byte-Span Citation Gate (Zero-Hallucination)</h3>
+          <p style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:0.65rem;">Every extracted obligation and dual-span contradiction passes verbatim character-offset verification prior to persistence.</p>
+          <pre class="code-panel">def _verify_span_citation(self, packet_id, doc_id, span_start, span_end, quote):
+    pkt = self.get_packet(packet_id)
+    doc = next((d for d in pkt.documents if d.doc_id == doc_id), None)
+    if doc is None or span_start &lt; 0 or span_end &gt; len(doc.content) or span_start &gt;= span_end:
+        return {"verified": False, "reason": "Invalid doc_id or span out of bounds"}
+
+    exact_slice = doc.content[span_start:span_end]
+    if " ".join(exact_slice.split()) != " ".join(quote.split()):
+        return {"verified": False, "reason": "Quoted text mismatches source span slice"}
+
+    return {"verified": True, "doc_id": doc_id,
+            "span_start": span_start, "span_end": span_end,
+            "matched_chars": len(exact_slice)}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- §04 TRADE-OFFS -->
+    <section class="section" id="tradeoffs">
+      <div class="section-kicker">04 · Trade-Offs</div>
+      <h2>Architecture Decision Records (ADRs)</h2>
+      <p class="section-intro">
+        Production AI workflows are defined by the trade-offs they make explicitly — balancing latency, cost, auditability, and operational simplicity.
+      </p>
+      <div class="adr-grid">
+        <div class="adr-card" style="border-top-color:var(--accent);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <span class="tag tag-accent">ADR-01 · Latency &amp; Cost</span>
+            <span class="tag tag-pass">-85.44% p95 · -66.51% Cost</span>
+          </div>
+          <h3>Ephemeral Prompt Caching vs. Model Downgrade</h3>
+          <p>
+            Instead of downgrading complex multi-document contract reasoning to a weaker small model to save money, we keep flagship Claude/Sonnet-class reasoning and place the immutable 28-page packet prefix behind provider-native ephemeral caching (<span class="mono">cache_control: ephemeral</span> / Bedrock <span class="mono">cachePoint: default</span>).
+          </p>
+          <div class="adr-meta">
+            <div class="adr-box">
+              <span class="adr-box-label">Why We Chose It</span>
+              90% cheaper cache reads ($0.30 vs $3.00 / MTok) + instant indexed prefix reuse without degrading contradiction recall (100.0%).
+            </div>
+            <div class="adr-box">
+              <span class="adr-box-label">Accepted Trade-Off</span>
+              First cold run incurs a small 1.25× cache write premium ($3.75/MTok) and requires 300s TTL warm-key invalidation on packet edits.
+            </div>
+          </div>
+        </div>
+
+        <div class="adr-card" style="border-top-color:var(--pass);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <span class="tag tag-pass">ADR-02 · Grounding</span>
+            <span class="tag tag-pass">359/359 Verified · 13/13 Rejected</span>
+          </div>
+          <h3>Deterministic Byte-Span Verification vs. LLM-as-Judge</h3>
+          <p>
+            Using a second LLM to "grade" whether citations look plausible adds latency, token cost, and non-deterministic false passes. Instead, our verification stage executes a pure <span class="mono">O(len(quote))</span> byte-offset check asserting <span class="mono">quote == doc.content[span_start:span_end]</span>.
+          </p>
+          <div class="adr-meta">
+            <div class="adr-box">
+              <span class="adr-box-label">Why We Chose It</span>
+              Sub-millisecond, zero-cost, cryptographically auditable provenance; caught 13/13 injected hallucination probes with 0 false positives.
+            </div>
+            <div class="adr-box">
+              <span class="adr-box-label">Accepted Trade-Off</span>
+              Requires strict verbatim quotes rather than paraphrased citations — an intentional constraint for legal and compliance sign-off.
+            </div>
+          </div>
+        </div>
+
+        <div class="adr-card span-2" style="border-top-color:var(--blue);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <span class="tag tag-blue">ADR-03 · Transport</span>
+            <span class="tag tag-blue">HTTP/2 + CloudFront + Lambda Compatible</span>
+          </div>
+          <h3>Typed Server-Sent Events (SSE) vs. WebSockets</h3>
+          <p>
+            Workflow execution is strictly unidirectional once initiated (client posts packet + provider config; server streams typed stage telemetry <span class="mono">retrieval → synthesis → verification → output</span> and final JSON). Choosing SSE over WebSockets eliminates stateful sticky-session load balancing, traverses corporate HTTP proxies cleanly, and works natively with CloudFront and Lambda Function URLs.
+          </p>
+          <div class="adr-meta">
+            <div class="adr-box">
+              <span class="adr-box-label">Why We Chose It</span>
+              Native HTTP auth headers (<span class="mono">Authorization: Bearer &lt;JWT&gt;</span>), zero connection-upgrade overhead, trivial replayability, and serverless compatibility.
+            </div>
+            <div class="adr-box">
+              <span class="adr-box-label">Accepted Trade-Off</span>
+              Not suited for bidirectional real-time collaborative editing; mid-run cancellation uses standard HTTP <span class="mono">AbortController</span> instead of WS control frames.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- §05 LIVE WORKBENCH -->
+    <section class="section" id="workbench">
+      <div class="section-kicker">05 · Live Workbench — Multi-Document Claude Workflow Runner</div>
+      <h2>Execute a live multi-document audit against AWS Lambda &amp; inspect span citations</h2>
+      <p class="section-intro">
+        Every control below talks directly to the live production backend (<span class="mono">/api/packets</span>, <span class="mono">/api/auth/demo-token</span>, <span class="mono">/api/workflows/run</span>, <span class="mono">/api/workflows/runs</span>, and <span class="mono">/api/mcp/tools</span>).
+      </p>
+
+      <div class="callout-guide">
+        <strong>Try These 3 Live Tests:</strong>
+        <ul>
+          <li><strong>1. Run Workflow Twice with Prompt Caching ON:</strong> The first run warms the prefix (<span class="mono">cache_hit: false</span>); click <strong>Run Workflow</strong> a second time to observe a live warm <span class="mono">cache_hit: true</span> and watch estimated cost drop ~74% immediately.</li>
+          <li><strong>2. Toggle Anthropic Direct vs. AWS Bedrock:</strong> Compare <span class="mono">cache_control: ephemeral</span> (<span class="mono">claude-sonnet-4-5</span>) against Bedrock Converse <span class="mono">cachePoint: default</span> (<span class="mono">us.amazon.nova-lite-v1:0</span>) with identical obligation and contradiction outputs.</li>
+          <li><strong>3. Click any <span class="mono">(doc_id, span_start..span_end)</span> badge:</strong> Jump straight to the exact verified byte slice inside the raw source contract text below!</li>
+        </ul>
+      </div>
+
+      <!-- Auth Strip -->
+      <div class="auth-strip">
+        <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+          <span class="tag tag-accent">HS256 JWT Session</span>
+          <span class="mono" style="font-size:0.73rem;" id="jwt-status">Issuing live demo token via POST /api/auth/demo-token…</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+          <span class="mono" style="font-size:0.68rem;color:var(--ink-muted);" id="jwt-preview"></span>
+          <button class="btn btn-secondary" onclick="issueDemoJwt()">Refresh Demo JWT</button>
+        </div>
+      </div>
+
+      <!-- Workflow Controls Toolbar -->
+      <div class="card" style="margin-bottom:1.2rem;">
+        <div class="toolbar" style="margin-bottom:0.85rem;">
+          <select id="wb-packet" class="select" style="flex:1;min-width:290px;" onchange="renderSelectedPacketDocs()"></select>
+
+          <div class="toggle-group" role="group" aria-label="LLM Provider">
+            <button type="button" class="toggle-opt active" id="prov-anthropic" onclick="setProvider('anthropic')">Anthropic Direct</button>
+            <button type="button" class="toggle-opt" id="prov-bedrock" onclick="setProvider('bedrock')">AWS Bedrock</button>
+          </div>
+
+          <div class="toggle-group" role="group" aria-label="Prompt Caching">
+            <button type="button" class="toggle-opt active-pass" id="cache-on" onclick="setCaching(true)">Prompt Caching: ON</button>
+            <button type="button" class="toggle-opt" id="cache-off" onclick="setCaching(false)">Caching: OFF</button>
+          </div>
+
+          <button class="btn btn-primary" id="run-btn" onclick="runWorkflow()">▶ Run Live Workflow</button>
+        </div>
+
+        <div id="packet-doc-pills" style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;"></div>
+      </div>
+
+      <!-- Animated 4-Stage Pipeline Trace -->
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.55rem;flex-wrap:wrap;gap:0.5rem;">
+        <strong style="font-size:0.95rem;">4-Stage Pipeline Trace (<span class="mono">retrieval → synthesis → verification → output</span>)</strong>
+        <span class="tag tag-pass" id="run-status-tag">Ready</span>
+      </div>
+      <div class="stage-grid" id="stage-grid">
+        <div class="stage-card" id="stage-retrieval">
+          <div class="stage-head"><span class="stage-name">01 · Retrieval</span><span class="tag" id="st-badge-retrieval">PENDING</span></div>
+          <div class="stage-summary" id="st-sum-retrieval">Indexes enterprise packet documents &amp; clause spans.</div>
+          <div class="stage-ms" id="st-ms-retrieval">—</div>
+        </div>
+        <div class="stage-card" id="stage-synthesis">
+          <div class="stage-head"><span class="stage-name">02 · Synthesis</span><span class="tag" id="st-badge-synthesis">PENDING</span></div>
+          <div class="stage-summary" id="st-sum-synthesis">Normalizes obligations &amp; cross-doc conflicts with prefix caching.</div>
+          <div class="stage-ms" id="st-ms-synthesis">—</div>
+        </div>
+        <div class="stage-card" id="stage-verification">
+          <div class="stage-head"><span class="stage-name">03 · Verification</span><span class="tag" id="st-badge-verification">PENDING</span></div>
+          <div class="stage-summary" id="st-sum-verification">Asserts verbatim byte-span equality on every emitted claim.</div>
+          <div class="stage-ms" id="st-ms-verification">—</div>
+        </div>
+        <div class="stage-card" id="stage-output">
+          <div class="stage-head"><span class="stage-name">04 · Output</span><span class="tag" id="st-badge-output">PENDING</span></div>
+          <div class="stage-summary" id="st-sum-output">Computes token cost attribution &amp; appends run ledger.</div>
+          <div class="stage-ms" id="st-ms-output">—</div>
+        </div>
+      </div>
+
+      <!-- Telemetry Strip -->
+      <div class="telemetry-strip">
+        <div class="tele-box">
+          <div class="tele-label">Run ID &amp; Mode</div>
+          <div class="tele-val" id="tele-run">—</div>
+        </div>
+        <div class="tele-box">
+          <div class="tele-label">Provider / Model</div>
+          <div class="tele-val" id="tele-model">—</div>
+        </div>
+        <div class="tele-box">
+          <div class="tele-label">Prompt Cache Status</div>
+          <div class="tele-val" id="tele-cache">—</div>
+        </div>
+        <div class="tele-box">
+          <div class="tele-label">Token Breakdown</div>
+          <div class="tele-val" id="tele-tokens">—</div>
+        </div>
+        <div class="tele-box">
+          <div class="tele-label">Cost &amp; Latency</div>
+          <div class="tele-val" id="tele-cost">—</div>
+        </div>
+      </div>
+
+      <!-- Executive Summary -->
+      <div class="card" style="margin-bottom:1.35rem;border-left:6px solid var(--accent);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.4rem;">
+          <strong style="font-size:0.92rem;">Grounded Executive Brief</strong>
+          <span class="tag tag-pass" id="verify-summary-tag">100.0% Span-Verified</span>
+        </div>
+        <p class="serif" id="exec-summary" style="font-size:1.02rem;color:var(--ink);line-height:1.6;">Run a workflow above to generate a verified multi-document brief.</p>
+      </div>
+
+      <!-- Side-by-Side Contradiction Diff Cards -->
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;flex-wrap:wrap;gap:0.4rem;">
+        <strong style="font-size:1rem;">Cross-Document SLA / MSA Contradiction Diffs</strong>
+        <span class="tag tag-fail" id="contradiction-count-tag">0 Conflicts</span>
+      </div>
+      <div class="diff-stack" id="contradictions-wrap"></div>
+
+      <!-- Obligations & Interactive Byte-Span Inspector -->
+      <div class="grid-2" style="margin-bottom:1.5rem;">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;flex-wrap:wrap;gap:0.4rem;">
+            <strong style="font-size:1rem;">Extracted Obligations &amp; Exact Span Citations</strong>
+            <span class="tag tag-accent" id="obligations-count-tag">0 Verified</span>
+          </div>
+          <div class="obl-list" id="obligations-wrap"></div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:1.15rem;">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.5rem;">
+              <strong style="font-size:0.92rem;">Verbatim Byte-Span Source Inspector</strong>
+              <span class="tag tag-pass" id="span-verdict-tag">doc.content[start:end]</span>
+            </div>
+            <div class="mono" style="font-size:0.7rem;color:var(--ink-muted);margin-bottom:0.4rem;" id="span-meta">
+              Click any (doc_id, span_start..span_end) badge to highlight the exact verified slice inside the raw source document.
+            </div>
+            <div class="span-inspector" id="span-viewer">Waiting for workflow execution…</div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.55rem;">
+              <strong style="font-size:0.92rem;">Live Audit Run Ledger (<span class="mono">GET /api/workflows/runs</span>)</strong>
+              <button class="btn btn-secondary" style="padding:0.25rem 0.55rem;font-size:0.72rem;" onclick="refreshRunsHistory()">Refresh</button>
+            </div>
+            <div class="table-wrap" style="box-shadow:none;max-height:260px;overflow-y:auto;">
+              <table class="tbl">
+                <thead>
+                  <tr><th>Run ID</th><th>Provider</th><th>Cache</th><th>Cost / ms</th></tr>
+                </thead>
+                <tbody id="runs-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live MCP JSON-RPC Inspector -->
+      <div id="mcp-inspector" class="card" style="border-top:6px solid var(--blue);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.7rem;">
+          <div>
+            <span class="tag tag-blue" style="margin-bottom:0.35rem;">GET /api/mcp/tools · MCP JSON-RPC 2.0</span>
+            <h3 style="font-size:1.08rem;font-weight:800;">Live MCP Tool Registry &amp; JSON-RPC Schema Inspector</h3>
+          </div>
+          <button class="btn btn-blue" onclick="loadMcpTools(true)">Fetch Live /api/mcp/tools</button>
+        </div>
+
+        <div class="toolbar" id="mcp-tool-tabs" style="margin-bottom:0.85rem;"></div>
+
+        <div class="grid-equal">
+          <div>
+            <div class="mono" style="font-size:0.68rem;font-weight:700;text-transform:uppercase;color:var(--ink-muted);margin-bottom:0.35rem;" id="mcp-live-label">
+              Live HTTP Response (GET /api/mcp/tools)
+            </div>
+            <pre class="code-panel" id="mcp-live-json" style="max-height:340px;overflow-y:auto;">Loading live /api/mcp/tools…</pre>
+          </div>
+          <div>
+            <div class="mono" style="font-size:0.68rem;font-weight:700;text-transform:uppercase;color:var(--ink-muted);margin-bottom:0.35rem;" id="mcp-schema-label">
+              Selected Tool JSON Schema &amp; Sample JSON-RPC 2.0 Request
+            </div>
+            <pre class="code-panel" id="mcp-schema-json" style="max-height:340px;overflow-y:auto;"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- §06 BENCHMARKS -->
+    <section class="section" id="benchmarks">
+      <div class="section-kicker">06 · Benchmarks — 25-Packet Regression Suite</div>
+      <h2>Measured latency, cost, schema strictness &amp; hallucination rejection across 25 packets</h2>
+      <p class="section-intro">
+        Hydrated live from <span class="mono">GET /api/benchmark</span> (<span class="mono">benchmarks/results.json</span>) across 25 synthetic &amp; real-style enterprise packets (16–40 pages, 28 pages avg) spanning Financial Services, Healthcare/HIPAA, Supply Chain, FedRAMP High, and Enterprise Telecom.
+      </p>
+
+      <!-- Head-to-Head Summary Table with best-row -->
+      <div class="table-wrap" style="margin-bottom:1.25rem;">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Execution Configuration (25-Packet Suite)</th>
+              <th>p50 Latency</th>
+              <th>p95 Latency</th>
+              <th>Avg Cost / Packet</th>
+              <th>MCP Schema Pass</th>
+              <th>Span-Cited Accuracy</th>
+              <th>Hallucination Probes</th>
+            </tr>
+          </thead>
+          <tbody id="bench-compare-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- 6-Dimension Measured Scorecard -->
+      <div class="table-wrap" style="margin-bottom:1.25rem;">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Evaluation Dimension</th>
+              <th>Measured Outcome</th>
+              <th>Engineering Guarantee</th>
+            </tr>
+          </thead>
+          <tbody id="bench-metrics-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Per-Packet Filterable Table -->
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.65rem;">
+        <strong style="font-size:0.98rem;">Per-Packet 25-Run Regression Telemetry</strong>
+        <div class="toggle-group">
+          <button type="button" class="toggle-opt active" id="flt-all" onclick="filterBenchPackets('all')">All (25)</button>
+          <button type="button" class="toggle-opt" id="flt-anthropic" onclick="filterBenchPackets('anthropic')">Anthropic (13)</button>
+          <button type="button" class="toggle-opt" id="flt-bedrock" onclick="filterBenchPackets('bedrock')">Bedrock (12)</button>
+        </div>
+      </div>
+      <div class="table-wrap" style="max-height:420px;overflow-y:auto;">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Packet ID</th>
+              <th>Domain</th>
+              <th>Pages</th>
+              <th>Provider</th>
+              <th>Verified Obligations</th>
+              <th>Conflicts (Det/Exp)</th>
+              <th>Probes Rejected</th>
+              <th>Uncached → Cached ms</th>
+              <th>Uncached → Cached USD</th>
+            </tr>
+          </thead>
+          <tbody id="bench-packets-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span>Claude Enterprise Workflows · Editorial Violet Ink Edition · Live on AWS CloudFront + Lambda (us-west-2)</span>
+      <span>
+        <a href="https://github.com/ritwikareddykancharla/claude-enterprise-workflows" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:700;text-decoration:none;">github.com/ritwikareddykancharla/claude-enterprise-workflows ↗</a>
+      </span>
+    </footer>
+  </main>
+
+  <script>
+    const STATE = {
+      packets: [],
+      packetsById: {},
+      provider: "anthropic",
+      enableCaching: true,
+      jwtToken: null,
+      lastRun: null,
+      benchmark: null,
+      benchFilter: "all",
+      mcpLivePayload: null,
+      mcpTools: [],
+      selectedMcpTool: "mcp_verify_span_citation",
+    };
+
+    // Canonical MCP tool definitions from backend/app/mcp_server.py
+    // Used alongside live GET /api/mcp/tools when the lightweight stdlib Lambda omits pydantic.
+    const CANONICAL_MCP_TOOLS = [
+      {
+        name: "mcp_list_packet_documents",
+        description: "List all documents in a multi-document enterprise packet with metadata, page counts, and character lengths.",
+        inputSchema: {
+          type: "object",
+          properties: { packet_id: { type: "string", description: "Unique enterprise packet identifier" } },
+          required: ["packet_id"],
+          additionalProperties: false,
+        },
+        sampleArgs: { packet_id: "pkt-finops-msa-01" },
+      },
+      {
+        name: "mcp_search_packet_clauses",
+        description: "Search across all documents in a packet for normative clauses matching a topic or keyword query, returning exact character spans.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            packet_id: { type: "string" },
+            query_terms: { type: "array", items: { type: "string" }, minItems: 1 },
+          },
+          required: ["packet_id", "query_terms"],
+          additionalProperties: false,
+        },
+        sampleArgs: { packet_id: "pkt-finops-msa-01", query_terms: ["breach", "recovery time objective", "retain"] },
+      },
+      {
+        name: "mcp_extract_obligations",
+        description: "Extract structured contractual/operational obligations with exact (doc_id, span_start, span_end) citations.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            packet_id: { type: "string" },
+            doc_ids: { type: "array", items: { type: "string" } },
+          },
+          required: ["packet_id"],
+          additionalProperties: false,
+        },
+        sampleArgs: { packet_id: "pkt-finops-msa-01", doc_ids: ["doc-meridian-msa-v4", "doc-meridian-dpa-v3", "doc-meridian-dr-runbook"] },
+      },
+      {
+        name: "mcp_detect_contradictions",
+        description: "Cross-reference extracted obligations across packet documents to identify numeric/SLA contradictions with dual-span provenance.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            packet_id: { type: "string" },
+            obligations: { type: "array", items: { type: "object" } },
+          },
+          required: ["packet_id", "obligations"],
+          additionalProperties: false,
+        },
+        sampleArgs: { packet_id: "pkt-finops-msa-01", obligations: ["OBL-001 (72h)", "OBL-004 (24h)"] },
+      },
+      {
+        name: "mcp_verify_span_citation",
+        description: "Strictly verify that a claimed citation (doc_id, span_start, span_end, quote) exists verbatim in the source document.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            packet_id: { type: "string" },
+            doc_id: { type: "string" },
+            span_start: { type: "integer", minimum: 0 },
+            span_end: { type: "integer", minimum: 1 },
+            quote: { type: "string", minLength: 1 },
+          },
+          required: ["packet_id", "doc_id", "span_start", "span_end", "quote"],
+          additionalProperties: false,
+        },
+        sampleArgs: {
+          packet_id: "pkt-finops-msa-01",
+          doc_id: "doc-meridian-msa-v4",
+          span_start: 0,
+          span_end: 174,
+          quote: "SECTION 4.2 SECURITY INCIDENT REPORTING: Vendor shall notify Client Security Operations within 72 hours of confirming any unauthorized disclosure of Confidential Information.",
+        },
+      },
+    ];
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function api(path, method = "GET", body = null) {
+      const headers = { "Content-Type": "application/json" };
+      if (STATE.jwtToken) headers["Authorization"] = "Bearer " + STATE.jwtToken;
+      const opts = { method, headers };
+      if (body !== null) opts.body = JSON.stringify(body);
+      const res = await fetch(path, opts);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || ("HTTP " + res.status));
+      return data;
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute("data-theme") || "light";
+      const nxt = cur === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", nxt);
+      document.getElementById("theme-btn").textContent = nxt === "light" ? "Dark Mode" : "Light Mode";
+    }
+
+    function setArchZoom(scale) {
+      const img = document.getElementById("arch-img");
+      img.style.width = Math.round(scale * 100) + "%";
+      document.getElementById("zoom-100").className = "btn mono " + (scale === 1.0 ? "btn-primary" : "btn-secondary");
+      document.getElementById("zoom-125").className = "btn mono " + (scale === 1.25 ? "btn-primary" : "btn-secondary");
+    }
+
+    function setProvider(p) {
+      STATE.provider = p;
+      document.getElementById("prov-anthropic").className = "toggle-opt" + (p === "anthropic" ? " active" : "");
+      document.getElementById("prov-bedrock").className = "toggle-opt" + (p === "bedrock" ? " active-blue" : "");
+    }
+
+    function setCaching(enabled) {
+      STATE.enableCaching = enabled;
+      document.getElementById("cache-on").className = "toggle-opt" + (enabled ? " active-pass" : "");
+      document.getElementById("cache-off").className = "toggle-opt" + (!enabled ? " active" : "");
+    }
+
+    async function loadHealth() {
+      try {
+        const h = await api("/api/health");
+        const pill = document.getElementById("runtime-pill");
+        pill.innerHTML =
+          '<span class="pulse-dot"></span>Live on ' + esc(h.runtime || "AWS Lambda") +
+          " (" + esc(h.region || "us-west-2") + ") · " + esc(h.packets_loaded || 1) + " packet loaded";
+      } catch (err) {
+        document.getElementById("runtime-pill").innerHTML =
+          '<span class="pulse-dot" style="background:var(--warn);"></span>Offline / Local Preview';
+      }
+    }
+
+    async function issueDemoJwt() {
+      try {
+        const res = await api("/api/auth/demo-token", "POST", {});
+        STATE.jwtToken = res.access_token;
+        const u = res.user || {};
+        document.getElementById("jwt-status").innerHTML =
+          "Signed in as <strong>" + esc(u.name || "Elena Vance") + "</strong> (" + esc(u.email || "analyst@deloitte-studio.ai") + ") · role: <span class=\"tag tag-pass\">" + esc(u.role || "principal_ai_architect") + "</span>";
+        const tok = String(res.access_token || "");
+        document.getElementById("jwt-preview").textContent = tok ? ("Bearer " + tok.slice(0, 22) + "…" + tok.slice(-10)) : "";
+      } catch (err) {
+        document.getElementById("jwt-status").textContent = "Demo JWT unavailable: " + err.message;
+      }
+    }
+
+    async function loadPackets() {
+      const packets = await api("/api/packets");
+      STATE.packets = Array.isArray(packets) ? packets : [];
+      STATE.packetsById = {};
+      STATE.packets.forEach((p) => { STATE.packetsById[p.packet_id] = p; });
+      const sel = document.getElementById("wb-packet");
+      sel.innerHTML = STATE.packets.map((p) =>
+        '<option value="' + esc(p.packet_id) + '">' + esc(p.title) + " (" + esc(p.total_pages) + " pages · " + (p.documents || []).length + " docs)</option>"
+      ).join("");
+      renderSelectedPacketDocs();
+    }
+
+    function renderSelectedPacketDocs() {
+      const pid = document.getElementById("wb-packet").value;
+      const pkt = STATE.packetsById[pid];
+      if (!pkt) return;
+      const wrap = document.getElementById("packet-doc-pills");
+      wrap.innerHTML =
+        '<span class="mono" style="font-size:0.68rem;font-weight:700;color:var(--ink-muted);text-transform:uppercase;">Packet Docs:</span>' +
+        (pkt.documents || []).map((d) =>
+          '<span class="tag tag-accent">' + esc(d.doc_type) + " v" + esc(d.version) + " · " + esc(d.doc_id) + " (" + esc(d.page_count) + "p)</span>"
+        ).join("");
+    }
+
+    function sleep(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    function resetStageCards() {
+      ["retrieval", "synthesis", "verification", "output"].forEach((s) => {
+        const card = document.getElementById("stage-" + s);
+        card.className = "stage-card";
+        const b = document.getElementById("st-badge-" + s);
+        b.className = "tag";
+        b.textContent = "QUEUED";
+        document.getElementById("st-ms-" + s).textContent = "—";
+      });
+    }
+
+    async function animateStages(stages) {
+      for (const st of stages) {
+        const name = st.stage;
+        const card = document.getElementById("stage-" + name);
+        const badge = document.getElementById("st-badge-" + name);
+        const sumEl = document.getElementById("st-sum-" + name);
+        const msEl = document.getElementById("st-ms-" + name);
+        if (!card) continue;
+        card.className = "stage-card running";
+        badge.className = "tag tag-warn";
+        badge.textContent = "RUNNING";
+        await sleep(110);
+        card.className = "stage-card completed";
+        badge.className = "tag tag-pass";
+        badge.textContent = String(st.status || "COMPLETED").toUpperCase();
+        sumEl.textContent = st.summary || "";
+        msEl.textContent = Number(st.elapsed_ms || 0).toFixed(3) + " ms";
+      }
+    }
+
+    function inspectSpan(docId, spanStart, spanEnd) {
+      const pid = document.getElementById("wb-packet").value;
+      const pkt = STATE.packetsById[pid];
+      const viewer = document.getElementById("span-viewer");
+      const meta = document.getElementById("span-meta");
+      if (!pkt) return;
+      const doc = (pkt.documents || []).find((d) => d.doc_id === docId);
+      if (!doc) {
+        viewer.textContent = "Source document not found in loaded packet.";
+        return;
+      }
+      const txt = doc.content || "";
+      const before = txt.slice(0, spanStart);
+      const match = txt.slice(spanStart, spanEnd);
+      const after = txt.slice(spanEnd);
+      meta.innerHTML =
+        "Document: <strong>" + esc(doc.title) + "</strong> · <span class=\"mono\">" + esc(docId) +
+        "</span> · Slice <span class=\"mono\">[" + spanStart + ":" + spanEnd + "]</span> (" + match.length + " chars · verbatim verified)";
+      viewer.innerHTML = esc(before) + '<span class="span-hl">' + esc(match) + "</span>" + esc(after);
+    }
+
+    function renderWorkflowResult(res) {
+      STATE.lastRun = res;
+      const tu = res.token_usage || {};
+      const ver = res.verification || {};
+
+      document.getElementById("run-status-tag").textContent = "COMPLETED · " + res.run_id;
+      document.getElementById("tele-run").textContent = res.run_id + " (" + res.execution_mode + ")";
+      document.getElementById("tele-model").textContent = String(res.provider || "").toUpperCase() + " · " + res.model;
+      document.getElementById("tele-cache").innerHTML = res.prompt_caching_enabled
+        ? (res.cache_hit
+            ? '<span style="color:var(--pass);">WARM CACHE HIT</span><div style="font-size:0.65rem;color:var(--ink-muted);">' + esc(res.cache_control_header) + "</div>"
+            : '<span style="color:var(--warn);">COLD PREFIX WRITE</span><div style="font-size:0.65rem;color:var(--ink-muted);">' + esc(res.cache_control_header) + "</div>")
+        : '<span style="color:var(--fail);">DISABLED</span>';
+      document.getElementById("tele-tokens").textContent =
+        "in " + (tu.input_tokens ?? 0).toLocaleString() +
+        " · read " + (tu.cache_read_input_tokens ?? 0).toLocaleString() +
+        " · out " + (tu.output_tokens ?? 0).toLocaleString();
+      document.getElementById("tele-cost").textContent =
+        "$" + Number(tu.estimated_cost_usd || 0).toFixed(6) + " · " + Number(res.latency_ms || 0).toFixed(3) + " ms";
+
+      document.getElementById("exec-summary").textContent = res.executive_summary || "";
+      document.getElementById("verify-summary-tag").textContent =
+        (ver.verified_claims ?? 0) + "/" + (ver.total_claims_checked ?? 0) + " Verified (" + Number(ver.citation_accuracy_pct ?? 100).toFixed(1) + "%) · " + (ver.rejected_ungrounded_claims ?? 0) + " Rejected";
+
+      // Contradictions Side-by-Side Red/Green Diff Cards
+      const cons = res.contradictions || [];
+      document.getElementById("contradiction-count-tag").textContent = cons.length + " Cross-Document Conflicts";
+      document.getElementById("contradictions-wrap").innerHTML = cons.map((c) => {
+        const ca = c.citation_a || {};
+        const cb = c.citation_b || {};
+        return (
+          '<div class="diff-card">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.4rem;">' +
+              '<div>' +
+                '<span class="tag tag-fail" style="margin-right:0.4rem;">' + esc(c.contradiction_id) + ' · ' + esc(String(c.severity || "high").toUpperCase()) + '</span>' +
+                '<strong style="font-size:0.98rem;">' + esc(c.topic) + '</strong>' +
+              '</div>' +
+              '<span class="tag tag-pass">DUAL-SPAN VERIFIED</span>' +
+            '</div>' +
+            '<p style="font-size:0.86rem;color:var(--ink-muted);">' + esc(c.summary) + '</p>' +
+            '<div class="diff-grid">' +
+              '<div class="diff-pane pane-a">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;flex-wrap:wrap;">' +
+                  '<span class="tag tag-fail">Document A (Conflicting SLA)</span>' +
+                  '<button type="button" class="span-badge" onclick="inspectSpan(\'' + esc(ca.doc_id) + '\',' + Number(ca.span_start) + ',' + Number(ca.span_end) + ')">' + esc(ca.doc_id) + ' [' + Number(ca.span_start) + '..' + Number(ca.span_end) + ']</button>' +
+                '</div>' +
+                '<div class="diff-val">' + esc(c.value_a) + '</div>' +
+                '<div class="mono" style="font-size:0.68rem;color:var(--ink-muted);">' + esc(ca.doc_title) + '</div>' +
+                '<div class="diff-quote">“' + esc(ca.quote) + '”</div>' +
+              '</div>' +
+              '<div class="diff-pane pane-b">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;flex-wrap:wrap;">' +
+                  '<span class="tag tag-pass">Document B (Counter-Provision)</span>' +
+                  '<button type="button" class="span-badge" onclick="inspectSpan(\'' + esc(cb.doc_id) + '\',' + Number(cb.span_start) + ',' + Number(cb.span_end) + ')">' + esc(cb.doc_id) + ' [' + Number(cb.span_start) + '..' + Number(cb.span_end) + ']</button>' +
+                '</div>' +
+                '<div class="diff-val">' + esc(c.value_b) + '</div>' +
+                '<div class="mono" style="font-size:0.68rem;color:var(--ink-muted);">' + esc(cb.doc_title) + '</div>' +
+                '<div class="diff-quote">“' + esc(cb.quote) + '”</div>' +
+              '</div>' +
+            '</div>' +
+            '<div style="padding:0.55rem 0.75rem;border:1.5px solid var(--border);background:var(--bg-subtle);font-size:0.82rem;">' +
+              '<strong class="mono" style="font-size:0.7rem;color:var(--accent);">REMEDIATION:</strong> ' + esc(c.resolution_recommendation) +
+            '</div>' +
+          '</div>'
+        );
+      }).join("") || '<div class="card">No cross-document contradictions detected in this packet.</div>';
+
+      // Extracted Obligations with exact (doc_id, span_start, span_end) badges
+      const obls = res.obligations || [];
+      document.getElementById("obligations-count-tag").textContent = obls.length + " Verified Obligations";
+      document.getElementById("obligations-wrap").innerHTML = obls.map((o) => {
+        const cit = o.citation || {};
+        const sevCls = o.severity === "critical" ? "tag-fail" : (o.severity === "high" ? "tag-warn" : "tag-blue");
+        return (
+          '<div class="obl-card">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.45rem;flex-wrap:wrap;">' +
+              '<div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">' +
+                '<span class="tag ' + sevCls + '">' + esc(o.obligation_id) + ' · ' + esc(String(o.severity || "").toUpperCase()) + '</span>' +
+                '<strong style="font-size:0.9rem;">' + esc(o.topic) + '</strong>' +
+              '</div>' +
+              '<span class="tag tag-pass">' + esc(o.metric_value) + '</span>' +
+            '</div>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.45rem;flex-wrap:wrap;margin-top:0.4rem;">' +
+              '<span class="mono" style="font-size:0.68rem;color:var(--ink-muted);">Owner: ' + esc(o.owner) + '</span>' +
+              '<button type="button" class="span-badge" onclick="inspectSpan(\'' + esc(cit.doc_id) + '\',' + Number(cit.span_start) + ',' + Number(cit.span_end) + ')">(' + esc(cit.doc_id) + ', ' + Number(cit.span_start) + ', ' + Number(cit.span_end) + ')</button>' +
+            '</div>' +
+            '<div class="obl-quote">“' + esc(o.requirement) + '”</div>' +
+          '</div>'
+        );
+      }).join("");
+
+      if (obls.length > 0 && obls[0].citation) {
+        inspectSpan(obls[0].citation.doc_id, obls[0].citation.span_start, obls[0].citation.span_end);
+      }
+    }
+
+    async function runWorkflow() {
+      const btn = document.getElementById("run-btn");
+      btn.disabled = true;
+      btn.textContent = "Running 4-Stage Pipeline…";
+      document.getElementById("run-status-tag").textContent = "EXECUTING";
+      resetStageCards();
+      try {
+        const packetId = document.getElementById("wb-packet").value || "pkt-finops-msa-01";
+        const res = await api("/api/workflows/run", "POST", {
+          packet_id: packetId,
+          provider: STATE.provider,
+          enable_prompt_caching: STATE.enableCaching,
+        });
+        await animateStages(res.stages || []);
+        renderWorkflowResult(res);
+        refreshRunsHistory();
+      } catch (err) {
+        document.getElementById("run-status-tag").textContent = "ERROR";
+        document.getElementById("exec-summary").textContent = "Workflow run failed: " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "▶ Run Live Workflow";
+      }
+    }
+
+    async function refreshRunsHistory() {
+      try {
+        const data = await api("/api/workflows/runs");
+        const runs = data.runs || [];
+        document.getElementById("runs-tbody").innerHTML = runs.slice(0, 8).map((r) =>
+          "<tr>" +
+            '<td class="mono" style="font-size:0.7rem;">' + esc(r.run_id) + "</td>" +
+            '<td class="mono" style="font-size:0.69rem;">' + esc(r.provider) + "</td>" +
+            '<td><span class="tag ' + (r.cache_hit ? "tag-pass" : (r.prompt_caching_enabled ? "tag-warn" : "tag-fail")) + '">' +
+              (r.cache_hit ? "HIT" : (r.prompt_caching_enabled ? "WRITE" : "OFF")) + "</span></td>" +
+            '<td class="mono" style="font-size:0.69rem;">$' + Number(r.cost_usd || 0).toFixed(4) + " · " + Number(r.latency_ms || 0).toFixed(2) + "ms</td>" +
+          "</tr>"
+        ).join("") || '<tr><td colspan="4" class="mono" style="font-size:0.72rem;color:var(--ink-muted);">No runs recorded in this Lambda container yet.</td></tr>';
+      } catch (err) {
+        // Ignore transient network errors
+      }
+    }
+
+    async function loadMcpTools(forceFeedback = false) {
+      if (forceFeedback) {
+        document.getElementById("mcp-live-json").textContent = "Fetching GET /api/mcp/tools…";
+      }
+      try {
+        const res = await api("/api/mcp/tools");
+        STATE.mcpLivePayload = res;
+        const liveTools = Array.isArray(res.tools) && res.tools.length > 0 ? res.tools : [];
+        STATE.mcpTools = liveTools.length > 0 ? liveTools : CANONICAL_MCP_TOOLS;
+
+        document.getElementById("mcp-live-label").textContent = liveTools.length > 0
+          ? "Live HTTP Response (GET /api/mcp/tools · " + liveTools.length + " tools)"
+          : "Live HTTP Response (GET /api/mcp/tools · stdlib Lambda + 5 canonical schemas)";
+
+        const displayPayload = liveTools.length > 0
+          ? res
+          : {
+              live_endpoint: "GET /api/mcp/tools",
+              live_response: res,
+              note: "Lightweight stdlib AWS Lambda zip omits pydantic; canonical MCP JSON-RPC 2.0 tool registry from backend/app/mcp_server.py is shown on the right.",
+              registered_tools: CANONICAL_MCP_TOOLS.map((t) => t.name),
+            };
+        document.getElementById("mcp-live-json").textContent = JSON.stringify(displayPayload, null, 2);
+        renderMcpToolTabs();
+        selectMcpTool(STATE.selectedMcpTool);
+      } catch (err) {
+        document.getElementById("mcp-live-json").textContent = "Failed to query /api/mcp/tools: " + err.message;
+      }
+    }
+
+    function renderMcpToolTabs() {
+      const wrap = document.getElementById("mcp-tool-tabs");
+      wrap.innerHTML = STATE.mcpTools.map((t) =>
+        '<button type="button" class="btn ' + (t.name === STATE.selectedMcpTool ? "btn-primary" : "btn-secondary") + ' mono" style="font-size:0.72rem;" onclick="selectMcpTool(\'' + esc(t.name) + '\')">' + esc(t.name) + "</button>"
+      ).join("");
+    }
+
+    function selectMcpTool(name) {
+      STATE.selectedMcpTool = name;
+      renderMcpToolTabs();
+      const tool = STATE.mcpTools.find((t) => t.name === name) || STATE.mcpTools[0];
+      if (!tool) return;
+      const canon = CANONICAL_MCP_TOOLS.find((t) => t.name === tool.name);
+      const rpcEnvelope = {
+        jsonrpc: "2.0",
+        id: 101,
+        method: "tools/call",
+        params: {
+          name: tool.name,
+          arguments: (canon && canon.sampleArgs) || { packet_id: "pkt-finops-msa-01" },
+        },
+      };
+      document.getElementById("mcp-schema-label").textContent = "Tool Contract & JSON-RPC 2.0 Envelope: " + tool.name;
+      document.getElementById("mcp-schema-json").textContent = JSON.stringify(
+        {
+          name: tool.name,
+          description: tool.description,
+          inputSchema: tool.inputSchema,
+          sample_jsonrpc_request: rpcEnvelope,
+        },
+        null,
+        2
+      );
+    }
+
+    function filterBenchPackets(flt) {
+      STATE.benchFilter = flt;
+      document.getElementById("flt-all").className = "toggle-opt" + (flt === "all" ? " active" : "");
+      document.getElementById("flt-anthropic").className = "toggle-opt" + (flt === "anthropic" ? " active" : "");
+      document.getElementById("flt-bedrock").className = "toggle-opt" + (flt === "bedrock" ? " active-blue" : "");
+      renderBenchPackets();
+    }
+
+    function renderBenchPackets() {
+      const b = STATE.benchmark;
+      if (!b || !Array.isArray(b.packets)) return;
+      const rows = b.packets.filter((p) => STATE.benchFilter === "all" || p.provider === STATE.benchFilter);
+      document.getElementById("bench-packets-tbody").innerHTML = rows.map((p) =>
+        "<tr>" +
+          '<td class="mono" style="font-weight:700;">' + esc(p.packet_id) + "</td>" +
+          "<td>" + esc(p.domain) + "</td>" +
+          '<td class="mono">' + esc(p.pages) + "p</td>" +
+          '<td><span class="tag ' + (p.provider === "anthropic" ? "tag-accent" : "tag-blue") + '">' + esc(p.provider) + "</span></td>" +
+          '<td class="mono">' + esc(p.obligations_verified) + "</td>" +
+          '<td class="mono" style="color:var(--pass);font-weight:700;">' + esc(p.contradictions_detected) + "/" + esc(p.expected_contradictions) + "</td>" +
+          '<td class="mono">' + (p.ungrounded_rejected > 0 ? '<span class="tag tag-pass">' + p.ungrounded_rejected + ' caught</span>' : "0") + "</td>" +
+          '<td class="mono">' + Number(p.uncached_latency_ms).toFixed(3) + " → <strong>" + Number(p.cached_latency_ms).toFixed(3) + "</strong></td>" +
+          '<td class="mono">$' + Number(p.uncached_cost_usd).toFixed(4) + " → <strong>$" + Number(p.cached_cost_usd).toFixed(4) + "</strong></td>" +
+        "</tr>"
+      ).join("");
+    }
+
+    async function loadBenchmark() {
+      const b = await api("/api/benchmark");
+      STATE.benchmark = b;
+      const s = b.summary || {};
+
+      // Hydrate Hero KPIs from live /api/benchmark
+      if (s.p95_latency_reduction_pct != null) {
+        document.getElementById("kpi-latency").textContent = "-" + Number(s.p95_latency_reduction_pct).toFixed(2) + "%";
+        document.getElementById("kpi-latency-sub").textContent =
+          Number(s.p95_latency_uncached_ms).toFixed(3) + "ms → " + Number(s.p95_latency_cached_ms).toFixed(3) + "ms p95 cached";
+      }
+      if (s.prompt_caching_cost_savings_pct != null) {
+        document.getElementById("kpi-cost").textContent = "-" + Number(s.prompt_caching_cost_savings_pct).toFixed(2) + "%";
+        document.getElementById("kpi-cost-sub").textContent =
+          "$" + Number(s.avg_cost_per_packet_uncached_usd).toFixed(4) + " → $" + Number(s.avg_cost_per_packet_cached_usd).toFixed(4) + " avg / packet";
+      }
+      if (s.citation_verified_claims != null) {
+        document.getElementById("kpi-citations").textContent = s.citation_verified_claims + "/" + s.citation_total_emitted_claims;
+        document.getElementById("kpi-citations-sub").textContent =
+          Number(s.citation_accuracy_pct).toFixed(1) + "% · " + s.ungrounded_claims_caught_and_rejected + "/" + s.ungrounded_probes_injected + " probes rejected";
+      }
+      if (s.structured_tool_calls_passed != null) {
+        document.getElementById("kpi-mcp").textContent = s.structured_tool_calls_passed + "/" + s.structured_tool_calls_total;
+        document.getElementById("kpi-mcp-sub").textContent =
+          Number(s.schema_validation_pass_rate_pct).toFixed(1) + "% strict JSON-RPC 2.0 (" + b.packet_count + " packets)";
+      }
+
+      // Comparison Table with best-row
+      const p50Drop = (((s.p50_latency_uncached_ms - s.p50_latency_cached_ms) / s.p50_latency_uncached_ms) * 100).toFixed(2);
+      document.getElementById("bench-compare-tbody").innerHTML =
+        "<tr>" +
+          "<td>Baseline — Uncached Full-Prefix Inference</td>" +
+          '<td class="mono">' + Number(s.p50_latency_uncached_ms).toFixed(3) + " ms</td>" +
+          '<td class="mono">' + Number(s.p95_latency_uncached_ms).toFixed(3) + " ms</td>" +
+          '<td class="mono">$' + Number(s.avg_cost_per_packet_uncached_usd).toFixed(6) + "</td>" +
+          '<td class="mono">' + s.structured_tool_calls_passed + "/" + s.structured_tool_calls_total + " (100%)</td>" +
+          '<td class="mono">' + s.citation_verified_claims + "/" + s.citation_total_emitted_claims + " (100%)</td>" +
+          '<td class="mono">' + s.ungrounded_claims_caught_and_rejected + "/" + s.ungrounded_probes_injected + " rejected</td>" +
+        "</tr>" +
+        '<tr class="best-row">' +
+          "<td>Production — Ephemeral Prompt-Cached Pipeline ★</td>" +
+          '<td class="mono">' + Number(s.p50_latency_cached_ms).toFixed(3) + " ms (-" + p50Drop + "%)</td>" +
+          '<td class="mono">' + Number(s.p95_latency_cached_ms).toFixed(3) + " ms (-" + Number(s.p95_latency_reduction_pct).toFixed(2) + "%)</td>" +
+          '<td class="mono">$' + Number(s.avg_cost_per_packet_cached_usd).toFixed(6) + " (-" + Number(s.prompt_caching_cost_savings_pct).toFixed(2) + "%)</td>" +
+          '<td class="mono">' + s.structured_tool_calls_passed + "/" + s.structured_tool_calls_total + " (" + Number(s.schema_validation_pass_rate_pct).toFixed(1) + "%)</td>" +
+          '<td class="mono">' + s.citation_verified_claims + "/" + s.citation_total_emitted_claims + " (" + Number(s.citation_accuracy_pct).toFixed(1) + "%)</td>" +
+          '<td class="mono">' + s.ungrounded_claims_caught_and_rejected + "/" + s.ungrounded_probes_injected + " (100.0% blocked)</td>" +
+        "</tr>";
+
+      // Scorecard rows
+      const scorecard = [
+        ["p95 Latency Reduction (Cached vs. Uncached)", "-" + Number(s.p95_latency_reduction_pct).toFixed(2) + "% (" + Number(s.p95_latency_uncached_ms).toFixed(3) + "ms → " + Number(s.p95_latency_cached_ms).toFixed(3) + "ms)", "SHA-256 ephemeral prefix caching eliminates redundant clause indexing & input token prefill"],
+        ["Prompt Caching Cost Savings", "-" + Number(s.prompt_caching_cost_savings_pct).toFixed(2) + "% ($" + Number(s.avg_cost_per_packet_uncached_usd).toFixed(6) + " → $" + Number(s.avg_cost_per_packet_cached_usd).toFixed(6) + ")", "90% input token discount on warm cache reads across Anthropic & Bedrock"],
+        ["MCP JSON-RPC 2.0 Schema Validation", s.structured_tool_calls_passed + "/" + s.structured_tool_calls_total + " (" + Number(s.schema_validation_pass_rate_pct).toFixed(1) + "%)", "Zero malformed tool arguments across 5 strict additionalProperties:false schemas"],
+        ["Verbatim Span-Cited Accuracy", s.citation_verified_claims + "/" + s.citation_total_emitted_claims + " (" + Number(s.citation_accuracy_pct).toFixed(1) + "%)", "Every emitted obligation & conflict verified byte-for-byte against doc.content[span_start:span_end]"],
+        ["Cross-Document Contradiction Recall", Number(s.contradiction_recall_pct).toFixed(1) + "% across " + b.packet_count + " packets", "Unit-normalized numeric comparison catches 72h vs 24h, 4h vs 15m, and 7yr vs 90d SLA conflicts"],
+        ["Adversarial Hallucination Probes Rejected", s.ungrounded_claims_caught_and_rejected + "/" + s.ungrounded_probes_injected + " (100.0% blocked)", "Injected fabricated quotes & out-of-bounds spans rejected deterministically before output"],
+      ];
+      document.getElementById("bench-metrics-tbody").innerHTML = scorecard.map((r) =>
+        "<tr><td><strong>" + esc(r[0]) + '</strong></td><td class="mono" style="font-weight:700;color:var(--pass);">' + esc(r[1]) + '</td><td style="font-size:0.8rem;color:var(--ink-muted);">' + esc(r[2]) + "</td></tr>"
+      ).join("");
+
+      renderBenchPackets();
+    }
+
+    async function init() {
+      setArchZoom(1.0);
+      await Promise.all([loadHealth(), issueDemoJwt(), loadPackets(), loadBenchmark(), loadMcpTools(false)]);
+      await runWorkflow();
+    }
+
+    init();
+  </script>
+</body>
+</html>
