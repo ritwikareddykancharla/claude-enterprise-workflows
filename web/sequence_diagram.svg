@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1296 476" width="1296" height="476">
+  <defs>
+    <marker id="ex-arr-0369A1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#0369A1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ex-arr-059669" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ex-arr-0D9488" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#0D9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ex-arr-0f172a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ex-arr-7C3AED" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ex-arr-B45309" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ex-arr-DC2626" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <pattern id="ex-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e2e8f0" stroke-width="0.7" opacity="0.65"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="1296" height="476" rx="8" fill="#FFFDF7"/>
+  <rect x="0" y="0" width="1296" height="476" rx="8" fill="url(#ex-grid)"/>
+  <text x="32" y="38" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="22" font-weight="700" fill="#0f172a">Execution Sequence — Prompt Cache Hit, Verbatim Verification &amp; Zero-Cost SSE Reload</text>
+  <text x="32" y="61" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13.5" fill="#475569">Excalidraw Sequence Diagram · 2–5 PDF Multi-Turn Workflow with cachePoint Write/Read &amp; PostgreSQL Checkpoint Replay</text>
+  <rect x="32.0" y="84.0" width="152" height="44.0" rx="7" fill="#E0F2FE" stroke="none"/>
+  <path d="M 39.6 84.3 Q 107.8 83.3 177.4 85.1 Q 183.8 84.8 182.9 91.1 Q 183.3 106.0 184.3 121.9 Q 184.1 128.9 176.6 127.1 Q 107.9 128.5 39.5 126.9 Q 31.4 127.4 31.9 121.9 Q 31.5 104.9 33.0 91.9 Q 32.6 82.9 38.4 83.2" fill="none" stroke="#0369A1" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 40.3 82.8 Q 106.8 83.1 177.9 83.0 Q 185.5 83.4 184.5 90.0 Q 183.3 107.2 185.6 120.2 Q 183.5 126.6 176.0 127.6 Q 108.1 128.2 38.5 126.9 Q 32.2 127.5 31.5 122.5 Q 32.3 104.4 33.5 92.5 Q 31.6 85.5 37.7 85.3" fill="none" stroke="#0369A1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="108" y="111.0" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13" font-weight="700" fill="#0f172a">Browser + PyJWT</text>
+  <line x1="108" y1="128.0" x2="108" y2="458" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <rect x="250.0" y="84.0" width="156" height="44.0" rx="7" fill="#CCFBF1" stroke="none"/>
+  <path d="M 256.2 84.9 Q 328.4 85.1 398.5 84.4 Q 407.1 83.1 405.2 91.1 Q 405.1 104.9 404.8 120.6 Q 406.4 127.9 399.2 126.9 Q 327.0 128.2 256.2 126.8 Q 248.9 128.4 251.1 121.0 Q 248.8 105.3 250.4 91.7 Q 249.3 83.9 255.9 84.1" fill="none" stroke="#0D9488" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 257.8 84.0 Q 328.9 83.1 399.5 83.9 Q 406.3 82.6 405.9 91.4 Q 405.1 106.2 404.5 120.7 Q 407.4 128.5 399.0 129.2 Q 328.6 128.0 256.6 129.2 Q 250.2 128.0 249.6 119.9 Q 249.0 106.3 250.1 91.9 Q 249.8 83.6 257.2 83.2" fill="none" stroke="#0D9488" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="328" y="111.0" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13" font-weight="700" fill="#0f172a">FastAPI + pypdf</text>
+  <line x1="328" y1="128.0" x2="328" y2="458" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <rect x="475.0" y="84.0" width="166" height="44.0" rx="7" fill="#FEF3C7" stroke="none"/>
+  <path d="M 483.1 84.3 Q 557.5 84.0 634.8 85.1 Q 641.5 84.9 641.7 90.7 Q 640.8 105.9 639.9 121.2 Q 641.1 128.7 633.6 129.1 Q 558.6 128.2 481.3 129.0 Q 475.4 128.3 474.3 120.3 Q 474.3 107.0 474.9 91.5 Q 475.5 84.7 481.5 83.3" fill="none" stroke="#B45309" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 483.5 82.9 Q 559.6 83.7 632.5 83.4 Q 641.9 83.7 639.8 89.6 Q 639.6 106.2 640.6 121.6 Q 639.8 127.3 634.2 127.4 Q 558.6 127.2 482.8 128.5 Q 474.7 128.7 474.5 122.3 Q 475.8 105.3 476.1 91.4 Q 476.2 84.7 483.3 84.1" fill="none" stroke="#B45309" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="558" y="111.0" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13" font-weight="700" fill="#0f172a">Claude (Bedrock/Anth)</text>
+  <line x1="558" y1="128.0" x2="558" y2="458" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <rect x="708.0" y="84.0" width="156" height="44.0" rx="7" fill="#D1FAE5" stroke="none"/>
+  <path d="M 714.6 84.6 Q 787.0 84.1 857.5 84.3 Q 863.6 83.3 864.3 90.2 Q 863.9 106.7 863.7 120.8 Q 865.1 128.2 857.1 127.3 Q 786.6 127.7 715.5 129.1 Q 708.8 127.3 709.0 121.4 Q 707.2 104.9 707.4 91.2 Q 708.0 82.8 716.1 83.0" fill="none" stroke="#059669" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 716.1 84.0 Q 787.0 85.0 857.6 83.6 Q 864.1 83.1 863.2 89.5 Q 863.6 107.3 864.7 119.6 Q 863.5 127.8 857.1 128.0 Q 787.1 127.0 715.4 128.5 Q 706.5 126.9 706.8 121.4 Q 709.1 107.2 709.1 91.2 Q 708.4 84.5 714.4 84.0" fill="none" stroke="#059669" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="786" y="111.0" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13" font-weight="700" fill="#0f172a">Verbatim Verifier</text>
+  <line x1="786" y1="128.0" x2="786" y2="458" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <rect x="927.0" y="84.0" width="158" height="44.0" rx="7" fill="#F3E8FF" stroke="none"/>
+  <path d="M 933.1 83.6 Q 1005.7 85.1 1077.3 84.0 Q 1083.9 82.9 1085.0 91.2 Q 1085.1 107.2 1084.9 121.3 Q 1085.9 127.1 1078.6 127.1 Q 1006.9 128.6 934.7 128.9 Q 925.9 127.0 926.8 120.0 Q 928.0 105.2 926.4 91.5 Q 926.1 84.9 933.6 84.1" fill="none" stroke="#7C3AED" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 935.1 82.6 Q 1005.2 83.6 1078.7 83.3 Q 1084.7 83.1 1085.3 90.7 Q 1085.5 104.4 1085.2 122.4 Q 1084.2 127.2 1078.9 126.9 Q 1006.0 127.7 932.9 127.5 Q 928.0 128.4 926.2 121.3 Q 928.6 104.9 927.7 89.8 Q 926.2 82.8 934.3 84.5" fill="none" stroke="#7C3AED" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="1006" y="111.0" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13" font-weight="700" fill="#0f172a">job_checkpoints DB</text>
+  <line x1="1006" y1="128.0" x2="1006" y2="458" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <rect x="1133.0" y="84.0" width="134" height="44.0" rx="7" fill="#FEE2E2" stroke="none"/>
+  <path d="M 1140.5 84.2 Q 1200.2 83.3 1259.4 83.1 Q 1268.2 83.0 1267.8 90.7 Q 1267.9 105.9 1268.1 121.6 Q 1267.7 126.9 1260.4 126.9 Q 1200.3 127.7 1139.2 127.9 Q 1132.5 127.9 1133.3 120.1 Q 1132.9 105.8 1134.0 92.1 Q 1132.5 83.7 1139.9 83.6" fill="none" stroke="#DC2626" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 1141.4 85.2 Q 1199.0 85.1 1261.1 85.2 Q 1266.7 82.5 1267.6 90.0 Q 1267.7 104.8 1267.2 119.7 Q 1267.3 127.1 1258.6 129.1 Q 1200.8 128.5 1139.5 127.7 Q 1133.2 127.1 1133.6 119.7 Q 1131.9 105.4 1133.0 91.3 Q 1133.7 84.2 1139.8 85.2" fill="none" stroke="#DC2626" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="1200" y="111.0" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13" font-weight="700" fill="#0f172a">SSE Stream Hub</text>
+  <line x1="1200" y1="128.0" x2="1200" y2="458" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <path d="M 108.0 162.0 Q 218.1 162.0 328.0 162.0" fill="none" stroke="#0369A1" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr-0369A1)"/>
+  <rect x="29.6" y="140.0" width="376.8" height="20" rx="4" fill="#FFFDF7" stroke="#0369A1" stroke-width="1.15"/><text x="218.0" y="154.0" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#0369A1">1. POST /api/jobs/upload (2-5 PDFs) -&gt; pypdf offsets</text>
+  <path d="M 328.0 202.0 Q 666.2 202.7 1006.0 202.0" fill="none" stroke="#7C3AED" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr-7C3AED)"/>
+  <rect x="519.6" y="180.4" width="294.0" height="20" rx="4" fill="#FFFDF7" stroke="#7C3AED" stroke-width="1.15"/><text x="666.6" y="194.4" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#7C3AED">2. UPSERT checkpoint 'ingesting' (JSONB)</text>
+  <path d="M 328.0 242.0 Q 441.7 242.9 558.0 242.0" fill="none" stroke="#B45309" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr-B45309)"/>
+  <rect x="271.2" y="220.5" width="342.3" height="20" rx="4" fill="#FFFDF7" stroke="#B45309" stroke-width="1.15"/><text x="442.3" y="234.5" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#B45309">3. Step 1 extract_obligations: cachePoint WRITE</text>
+  <path d="M 558.0 282.0 Q 443.5 283.5 328.0 282.0" fill="none" stroke="#0D9488" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#ex-arr-0D9488)"/>
+  <rect x="251.4" y="260.7" width="383.7" height="20" rx="4" fill="#FFFDF7" stroke="#0D9488" stroke-width="1.15"/><text x="443.2" y="274.7" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#0D9488">4. Steps 2-3 conflicts &amp; summary: cache READ (-51.4%)</text>
+  <path d="M 328.0 322.0 Q 558.0 322.0 786.0 322.0" fill="none" stroke="#059669" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr-059669)"/>
+  <rect x="341.5" y="300.0" width="432.0" height="20" rx="4" fill="#FFFDF7" stroke="#059669" stroke-width="1.15"/><text x="557.5" y="314.0" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#059669">5. Assert doc_text[start:end]==quote (505/505 pass, 13 drop)</text>
+  <path d="M 786.0 362.0 Q 896.6 361.7 1006.0 362.0" fill="none" stroke="#7C3AED" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr-7C3AED)"/>
+  <rect x="711.3" y="339.8" width="369.9" height="20" rx="4" fill="#FFFDF7" stroke="#7C3AED" stroke-width="1.15"/><text x="896.3" y="353.8" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#7C3AED">6. Save 'extracting', 'verifying', 'complete' JSONB</text>
+  <path d="M 108.0 402.0 Q 653.4 403.3 1200.0 402.0" fill="none" stroke="#DC2626" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr-DC2626)"/>
+  <rect x="423.9" y="380.6" width="459.6" height="20" rx="4" fill="#FFFDF7" stroke="#DC2626" stroke-width="1.15"/><text x="653.7" y="394.6" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#DC2626">7. Browser refresh / VPN drop -&gt; reconnect GET /jobs/{id}/stream</text>
+  <path d="M 1006.0 442.0 Q 556.7 442.7 108.0 442.0" fill="none" stroke="#059669" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#ex-arr-059669)"/>
+  <rect x="316.7" y="420.3" width="480.3" height="20" rx="4" fill="#FFFDF7" stroke="#059669" stroke-width="1.15"/><text x="556.8" y="434.3" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#059669">8. Replay saved JSONB stages (replayed=true, 0 Claude calls, $0.00)</text>
+</svg>

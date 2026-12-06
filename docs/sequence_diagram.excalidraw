@@ -1,0 +1,425 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "https://excalidraw.com",
+  "elements": [
+    {
+      "id": "97ee80da-7158-528d-b79c-822b9350c336",
+      "type": "text",
+      "x": 32,
+      "y": 16,
+      "width": 1020,
+      "height": 30,
+      "text": "Execution Sequence \u2014 Prompt Cache Hit, Verbatim Verification & Zero-Cost SSE Reload",
+      "fontSize": 22,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "browser",
+      "type": "rectangle",
+      "x": 32.0,
+      "y": 84.0,
+      "width": 152,
+      "height": 44.0,
+      "strokeColor": "#0369A1",
+      "backgroundColor": "#E0F2FE",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "browser_lbl",
+      "type": "text",
+      "x": 40.0,
+      "y": 96.0,
+      "width": 136,
+      "height": 22,
+      "text": "Browser + PyJWT",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "api",
+      "type": "rectangle",
+      "x": 250.0,
+      "y": 84.0,
+      "width": 156,
+      "height": 44.0,
+      "strokeColor": "#0D9488",
+      "backgroundColor": "#CCFBF1",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "api_lbl",
+      "type": "text",
+      "x": 258.0,
+      "y": 96.0,
+      "width": 140,
+      "height": 22,
+      "text": "FastAPI + pypdf",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "claude",
+      "type": "rectangle",
+      "x": 475.0,
+      "y": 84.0,
+      "width": 166,
+      "height": 44.0,
+      "strokeColor": "#B45309",
+      "backgroundColor": "#FEF3C7",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "claude_lbl",
+      "type": "text",
+      "x": 483.0,
+      "y": 96.0,
+      "width": 150,
+      "height": 22,
+      "text": "Claude (Bedrock/Anth)",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "verify",
+      "type": "rectangle",
+      "x": 708.0,
+      "y": 84.0,
+      "width": 156,
+      "height": 44.0,
+      "strokeColor": "#059669",
+      "backgroundColor": "#D1FAE5",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "verify_lbl",
+      "type": "text",
+      "x": 716.0,
+      "y": 96.0,
+      "width": 140,
+      "height": 22,
+      "text": "Verbatim Verifier",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "pg",
+      "type": "rectangle",
+      "x": 927.0,
+      "y": 84.0,
+      "width": 158,
+      "height": 44.0,
+      "strokeColor": "#7C3AED",
+      "backgroundColor": "#F3E8FF",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "pg_lbl",
+      "type": "text",
+      "x": 935.0,
+      "y": 96.0,
+      "width": 142,
+      "height": 22,
+      "text": "job_checkpoints DB",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "sse",
+      "type": "rectangle",
+      "x": 1133.0,
+      "y": 84.0,
+      "width": 134,
+      "height": 44.0,
+      "strokeColor": "#DC2626",
+      "backgroundColor": "#FEE2E2",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "sse_lbl",
+      "type": "text",
+      "x": 1141.0,
+      "y": 96.0,
+      "width": 118,
+      "height": 22,
+      "text": "SSE Stream Hub",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "msg_0",
+      "type": "arrow",
+      "x": 108,
+      "y": 162,
+      "width": 220,
+      "height": 1,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          220,
+          0
+        ]
+      ],
+      "strokeColor": "#0369A1",
+      "strokeStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    },
+    {
+      "id": "msg_1",
+      "type": "arrow",
+      "x": 328,
+      "y": 202,
+      "width": 678,
+      "height": 1,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          678,
+          0
+        ]
+      ],
+      "strokeColor": "#7C3AED",
+      "strokeStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    },
+    {
+      "id": "msg_2",
+      "type": "arrow",
+      "x": 328,
+      "y": 242,
+      "width": 230,
+      "height": 1,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          230,
+          0
+        ]
+      ],
+      "strokeColor": "#B45309",
+      "strokeStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    },
+    {
+      "id": "msg_3",
+      "type": "arrow",
+      "x": 558,
+      "y": 282,
+      "width": 230,
+      "height": 1,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -230,
+          0
+        ]
+      ],
+      "strokeColor": "#0D9488",
+      "strokeStyle": "dashed",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    },
+    {
+      "id": "msg_4",
+      "type": "arrow",
+      "x": 328,
+      "y": 322,
+      "width": 458,
+      "height": 1,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          458,
+          0
+        ]
+      ],
+      "strokeColor": "#059669",
+      "strokeStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    },
+    {
+      "id": "msg_5",
+      "type": "arrow",
+      "x": 786,
+      "y": 362,
+      "width": 220,
+      "height": 1,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          220,
+          0
+        ]
+      ],
+      "strokeColor": "#7C3AED",
+      "strokeStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    },
+    {
+      "id": "msg_6",
+      "type": "arrow",
+      "x": 108,
+      "y": 402,
+      "width": 1092,
+      "height": 1,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          1092,
+          0
+        ]
+      ],
+      "strokeColor": "#DC2626",
+      "strokeStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    },
+    {
+      "id": "msg_7",
+      "type": "arrow",
+      "x": 1006,
+      "y": 442,
+      "width": 898,
+      "height": 1,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -898,
+          0
+        ]
+      ],
+      "strokeColor": "#059669",
+      "strokeStyle": "dashed",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#FFFDF7",
+    "gridSize": 24
+  },
+  "files": {}
+}

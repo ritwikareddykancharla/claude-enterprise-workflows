@@ -1,130 +1,111 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 460" width="1320" height="460">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1296 464" width="1296" height="464">
   <defs>
-    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#1C1530" stroke-width="2" stroke-linecap="round"/>
+    <marker id="ex-arr-059669" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
-    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1" fill="#6D28D9" fill-opacity="0.14"/>
+    <marker id="ex-arr-1e293b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ex-arr-334155" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ex-arr-DC2626" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <pattern id="ex-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e2e8f0" stroke-width="0.7" opacity="0.65"/>
     </pattern>
   </defs>
-
-  <!-- Canvas -->
-  <rect x="0" y="0" width="1320" height="460" rx="10" fill="#FAF8FF"/>
-  <rect x="0" y="0" width="1320" height="460" rx="10" fill="url(#dots)"/>
-
-  <!-- Header -->
-  <text x="36" y="42" font-family="system-ui, -apple-system, sans-serif" font-size="21" font-weight="800" fill="#171226">Claude Enterprise Workflows — Multi-PDF Audit, Prompt Caching &amp; Resumable SSE</text>
-  <text x="36" y="64" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#4C4363">pypdf Ingestion · Unified Anthropic/Bedrock Adapter (Claude Haiku 4.5 &amp; Sonnet 4.6) · tenacity · PostgreSQL job_checkpoints · Verbatim Verifier · Docker/K8s/CI</text>
-
-  <!-- Column Headers -->
-  <text x="36" y="98" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#6D28D9">1. PDF UPLOAD &amp; AUTH</text>
-  <text x="352" y="98" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#6D28D9">2. UNIFIED CLAUDE ADAPTER</text>
-  <text x="688" y="98" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#6D28D9">3. VERIFIER &amp; CHECKPOINTS</text>
-  <text x="1024" y="98" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#6D28D9">4. WORKBENCH, K8S &amp; CI</text>
-
-  <!-- Connectors -->
-  <!-- Col 1 Top -> Col 1 Bottom -->
-  <line x1="160" y1="234" x2="160" y2="268" stroke="#1C1530" stroke-width="2" marker-end="url(#arr)"/>
-  <!-- Col 1 Bottom -> Col 2 Top -->
-  <path d="M 284 322 C 318 322, 318 176, 348 176" fill="none" stroke="#1C1530" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr)"/>
-  <rect x="276" y="236" width="84" height="18" rx="4" fill="#FFFFFF" stroke="#1C1530" stroke-width="1.2"/>
-  <text x="318" y="248.5" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#171226">char offsets</text>
-
-  <!-- Col 2 Top -> Col 2 Bottom -->
-  <line x1="486" y1="234" x2="486" y2="268" stroke="#1C1530" stroke-width="2" marker-end="url(#arr)"/>
-  <!-- Col 2 Bottom -> Col 3 Top -->
-  <path d="M 620 322 C 654 322, 654 176, 684 176" fill="none" stroke="#1C1530" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr)"/>
-  <rect x="610" y="236" width="88" height="18" rx="4" fill="#FFFFFF" stroke="#1C1530" stroke-width="1.2"/>
-  <text x="654" y="248.5" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#171226">raw quotes</text>
-
-  <!-- Col 3 Top -> Col 3 Bottom -->
-  <line x1="822" y1="234" x2="822" y2="268" stroke="#1C1530" stroke-width="2" marker-end="url(#arr)"/>
-  <!-- Col 3 Bottom -> Col 4 Top (Resumable SSE) -->
-  <path d="M 956 322 C 990 322, 990 176, 1020 176" fill="none" stroke="#6D28D9" stroke-width="2.1" stroke-dasharray="6 4" marker-end="url(#arr)"/>
-  <rect x="945" y="236" width="90" height="18" rx="4" fill="#EDE9FE" stroke="#6D28D9" stroke-width="1.3"/>
-  <text x="990" y="248.5" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.2" font-weight="700" fill="#6D28D9">SSE replay</text>
-
-  <!-- Col 3 Top -> Col 4 Top (Verified JSON) -->
-  <path d="M 956 176 C 986 176, 986 176, 1020 176" fill="none" stroke="#1C1530" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr)"/>
-  <rect x="946" y="156" width="88" height="18" rx="4" fill="#FFFFFF" stroke="#1C1530" stroke-width="1.2"/>
-  <text x="990" y="168.5" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.2" font-weight="700" fill="#171226">verified JSON</text>
-
-  <!-- Col 4 Top -> Col 4 Bottom -->
-  <line x1="1154" y1="234" x2="1154" y2="268" stroke="#1C1530" stroke-width="2" marker-end="url(#arr)"/>
-
-  <!-- Box 1A: FastAPI + PyJWT -->
-  <rect x="40" y="120" width="248" height="118" rx="8" fill="#1C1530"/>
-  <rect x="36" y="116" width="248" height="118" rx="8" fill="#EDE9FE" stroke="#6D28D9" stroke-width="2.2"/>
-  <text x="50" y="142" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800" fill="#171226">FastAPI REST + PyJWT Auth</text>
-  <text x="50" y="162" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">POST /api/jobs/upload (2-5 PDFs)</text>
-  <text x="50" y="178" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">POST /api/jobs (JSON packets)</text>
-  <text x="50" y="194" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">HS256 JWT (/api/auth/token)</text>
-  <text x="50" y="210" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">REQUIRE_AUTH=1 bearer guard</text>
-
-  <!-- Box 1B: Multi-PDF Parser -->
-  <rect x="40" y="274" width="248" height="106" rx="8" fill="#1C1530"/>
-  <rect x="36" y="270" width="248" height="106" rx="8" fill="#FCE7F3" stroke="#BE185D" stroke-width="2.2"/>
-  <text x="50" y="296" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800" fill="#171226">PDF Parser (pypdf) + MCP</text>
-  <text x="50" y="316" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">pypdf.PdfReader text extraction</text>
-  <text x="50" y="332" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Deterministic (start, end) offsets</text>
-  <text x="50" y="348" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">5 strict MCP JSON-RPC 2.0 tools</text>
-  <text x="50" y="364" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Step 1 checkpoint: ingesting</text>
-
-  <!-- Box 2A: Unified Claude Adapter -->
-  <rect x="356" y="120" width="268" height="118" rx="8" fill="#1C1530"/>
-  <rect x="352" y="116" width="268" height="118" rx="8" fill="#E0E7FF" stroke="#4338CA" stroke-width="2.2"/>
-  <text x="366" y="142" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800" fill="#171226">Unified Claude Adapter</text>
-  <text x="366" y="162" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">PROVIDER=anthropic | bedrock</text>
-  <text x="366" y="178" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Claude Haiku 4.5 &amp; Sonnet 4.6</text>
-  <text x="366" y="194" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">cache_control / cachePoint: default</text>
-  <text x="366" y="210" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">tenacity 429/529 jitter backoff</text>
-
-  <!-- Box 2B: 3-Step Prompt-Cached Workflow -->
-  <rect x="356" y="274" width="268" height="106" rx="8" fill="#1C1530"/>
-  <rect x="352" y="270" width="268" height="106" rx="8" fill="#CFFAFE" stroke="#0891B2" stroke-width="2.2"/>
-  <text x="366" y="296" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800" fill="#171226">3-Step Cached Extraction</text>
-  <text x="366" y="316" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Static toolConfig preserves prefix</text>
-  <text x="366" y="332" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">1. extract_obligations (cache write)</text>
-  <text x="366" y="348" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">2. detect_contradictions (cache read)</text>
-  <text x="366" y="364" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">3. compliance_audit_summary (read)</text>
-
-  <!-- Box 3A: Verbatim Citation Verifier -->
-  <rect x="692" y="120" width="268" height="118" rx="8" fill="#1C1530"/>
-  <rect x="688" y="116" width="268" height="118" rx="8" fill="#DCFCE7" stroke="#059669" stroke-width="2.2"/>
-  <text x="702" y="142" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800" fill="#171226">Verbatim Citation Verifier</text>
-  <text x="702" y="162" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Pydantic VerifiedCitation model:</text>
-  <text x="702" y="178" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">(doc_id, start_char, end_char, quote)</text>
-  <text x="702" y="194" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">doc_text[start:end] == quote gate</text>
-  <text x="702" y="210" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Drops fabricated quotes pre-save</text>
-
-  <!-- Box 3B: PostgreSQL Checkpoints -->
-  <rect x="692" y="274" width="268" height="106" rx="8" fill="#1C1530"/>
-  <rect x="688" y="270" width="268" height="106" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="2.2"/>
-  <text x="702" y="296" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800" fill="#171226">PostgreSQL job_checkpoints</text>
-  <text x="702" y="316" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">PK(job_id, step_name) + JSONB</text>
-  <text x="702" y="332" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">GET /jobs/{job_id}/stream (SSE)</text>
-  <text x="702" y="348" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Reload replays DB (replayed: true)</text>
-  <text x="702" y="364" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Zero duplicate Claude API billing</text>
-
-  <!-- Box 4A: Highlight & Replay Workbench -->
-  <rect x="1028" y="120" width="260" height="118" rx="8" fill="#1C1530"/>
-  <rect x="1024" y="116" width="260" height="118" rx="8" fill="#EDE9FE" stroke="#6D28D9" stroke-width="2.2"/>
-  <text x="1038" y="142" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800" fill="#171226">Highlight &amp; Replay UI</text>
-  <text x="1038" y="162" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">2-5 PDF drag-and-drop uploader</text>
-  <text x="1038" y="178" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Live SSE step trace + Reload button</text>
-  <text x="1038" y="194" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Clickable (start..end) span viewer</text>
-  <text x="1038" y="210" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Live 25-packet Bedrock SVG charts</text>
-
-  <!-- Box 4B: Docker, K8s & CI -->
-  <rect x="1028" y="274" width="260" height="106" rx="8" fill="#1C1530"/>
-  <rect x="1024" y="270" width="260" height="106" rx="8" fill="#F4F4F5" stroke="#1C1530" stroke-width="2.2"/>
-  <text x="1038" y="296" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800" fill="#171226">Docker, Kubernetes &amp; CI</text>
-  <text x="1038" y="316" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">docker-compose (API + PG16 + Web)</text>
-  <text x="1038" y="332" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">k8s/deployment.yaml (Probes + CM)</text>
-  <text x="1038" y="348" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">GitHub Actions: 38 Pytest (25 pkts)</text>
-  <text x="1038" y="364" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">AWS CloudFront OAC + Lambda URL</text>
-
-  <!-- Footer legend strip -->
-  <rect x="36" y="404" width="1248" height="36" rx="6" fill="#161124" stroke="#1C1530" stroke-width="1.5"/>
-  <text x="54" y="427" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="700" fill="#F5F3FF">PIPELINE STEPS:   [01] ingesting (pypdf)  --&gt;  [02] extracting (Claude + cachePoint + tenacity)  --&gt;  [03] verifying (VerifiedCitation)  --&gt;  [04] complete (Postgres job_checkpoints)</text>
+  <rect x="0" y="0" width="1296" height="464" rx="8" fill="#FFFDF7"/>
+  <rect x="0" y="0" width="1296" height="464" rx="8" fill="url(#ex-grid)"/>
+  <text x="32" y="38" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="22" font-weight="700" fill="#0f172a">Claude Enterprise Workflows — System &amp; Data-Flow Architecture</text>
+  <text x="32" y="61" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13.5" fill="#475569">Excalidraw Blueprint · Multi-PDF pypdf Ingestion, Unified Anthropic/Bedrock Prompt Caching, Postgres JSONB Checkpoints &amp; Verbatim Gate</text>
+  <rect x="32" y="104" width="255" height="140" rx="10" fill="#E0F2FE" stroke="none"/>
+  <path d="M 40.8 103.5 Q 158.1 103.4 277.7 104.5 Q 286.9 104.7 286.9 115.0 Q 287.3 173.0 287.2 233.9 Q 287.1 243.2 277.5 243.1 Q 158.9 243.3 41.3 243.1 Q 32.7 244.5 30.7 234.2 Q 30.8 174.4 31.7 114.1 Q 32.7 104.8 42.5 103.4" fill="none" stroke="#0369A1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 40.5 104.3 Q 159.6 105.5 278.5 102.8 Q 286.7 104.8 286.7 115.8 Q 285.2 173.7 288.3 235.7 Q 287.0 243.1 277.3 243.3 Q 160.2 243.4 40.8 244.3 Q 33.0 244.0 32.4 234.3 Q 32.1 172.1 31.5 115.4 Q 32.0 105.1 43.7 102.2" fill="none" stroke="#0369A1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="46" y="130" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="15" font-weight="700" fill="#0f172a">1. React UI &amp; PyJWT Auth</text>
+  <path d="M 44 138 Q 159.5 137 275 138.5" fill="none" stroke="#0369A1" stroke-width="1.2" opacity="0.45"/>
+  <text x="46" y="159" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• POST /api/auth/token (HS256)</text>
+  <text x="46" y="178" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• REQUIRE_AUTH=1 global guard</text>
+  <text x="46" y="197" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• POST /api/jobs/upload (2-5 PDF)</text>
+  <text x="46" y="216" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Live SSE + highlight jump UI</text>
+  <rect x="32" y="292" width="255" height="140" rx="10" fill="#CCFBF1" stroke="none"/>
+  <path d="M 42.6 292.0 Q 158.1 291.2 277.0 291.9 Q 288.0 291.6 287.8 301.8 Q 288.2 363.3 286.1 422.9 Q 285.9 431.5 278.1 431.8 Q 158.2 430.6 43.4 433.0 Q 33.3 431.6 31.5 422.5 Q 30.7 362.3 31.0 301.1 Q 32.7 291.3 43.4 292.5" fill="none" stroke="#0D9488" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 42.4 292.5 Q 158.5 293.7 275.3 293.5 Q 287.1 292.4 287.2 301.6 Q 285.7 361.4 287.5 421.3 Q 288.1 432.7 275.2 430.5 Q 160.8 432.1 40.6 432.1 Q 32.2 432.8 31.9 423.6 Q 30.2 363.5 32.8 301.5 Q 30.5 290.6 42.8 292.6" fill="none" stroke="#0D9488" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="46" y="318" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="15" font-weight="700" fill="#0f172a">2. pypdf Offset Extractor</text>
+  <path d="M 44 326 Q 159.5 325 275 326.5" fill="none" stroke="#0D9488" stroke-width="1.2" opacity="0.45"/>
+  <text x="46" y="347" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• backend/app/pdf_parser.py</text>
+  <text x="46" y="366" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• pypdf.PdfReader normalization</text>
+  <text x="46" y="385" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Deterministic (start, end) map</text>
+  <text x="46" y="404" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Saves 'ingesting' checkpoint</text>
+  <rect x="344" y="104" width="270" height="140" rx="10" fill="#FEF3C7" stroke="none"/>
+  <path d="M 354.1 102.8 Q 477.9 104.0 602.9 103.4 Q 612.7 103.2 614.1 114.9 Q 612.6 173.4 613.5 233.2 Q 613.7 242.6 603.1 243.3 Q 480.0 243.4 354.5 244.7 Q 344.5 243.8 343.5 234.1 Q 343.6 173.5 343.6 112.8 Q 344.3 103.7 352.8 103.5" fill="none" stroke="#B45309" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 352.3 104.0 Q 479.2 105.8 602.7 104.3 Q 615.1 103.0 613.8 114.3 Q 612.5 173.8 615.5 235.6 Q 615.6 242.2 604.6 244.9 Q 478.3 243.0 354.7 243.4 Q 345.6 243.3 345.4 234.8 Q 343.6 174.8 345.5 114.8 Q 343.2 102.5 354.4 105.0" fill="none" stroke="#B45309" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="358" y="130" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="15" font-weight="700" fill="#0f172a">3. Unified Claude Adapter</text>
+  <path d="M 356 138 Q 479.0 137 602 138.5" fill="none" stroke="#B45309" stroke-width="1.2" opacity="0.45"/>
+  <text x="358" y="159" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• PROVIDER=anthropic | bedrock</text>
+  <text x="358" y="178" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Claude Haiku 4.5 &amp; Sonnet 4.6</text>
+  <text x="358" y="197" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Anthropic cache_control: ephem</text>
+  <text x="358" y="216" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Bedrock cachePoint: default</text>
+  <rect x="344" y="292" width="270" height="140" rx="10" fill="#FEE2E2" stroke="none"/>
+  <path d="M 354.3 291.3 Q 479.4 292.6 603.7 292.5 Q 614.5 293.3 612.7 303.3 Q 614.6 361.0 613.1 421.6 Q 614.3 432.2 603.8 433.0 Q 479.1 432.3 354.6 432.9 Q 343.0 430.8 343.9 422.9 Q 345.1 362.1 343.0 302.4 Q 345.0 292.7 353.1 290.7" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 353.9 291.0 Q 478.3 292.9 605.0 292.3 Q 615.6 292.8 612.7 301.6 Q 613.2 363.8 613.7 421.1 Q 615.3 433.7 603.5 431.2 Q 478.3 430.3 354.6 430.2 Q 345.9 433.2 343.6 422.3 Q 345.3 360.5 344.7 303.4 Q 344.1 293.4 353.0 290.1" fill="none" stroke="#DC2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="358" y="318" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="15" font-weight="700" fill="#0f172a">4. Backoff &amp; Circuit Breaker</text>
+  <path d="M 356 326 Q 479.0 325 602 326.5" fill="none" stroke="#DC2626" stroke-width="1.2" opacity="0.45"/>
+  <text x="358" y="347" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• tenacity wait_exponential_jitter</text>
+  <text x="358" y="366" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Retries 429/529/Throttling</text>
+  <text x="358" y="385" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• 3-state CircuitBreaker guard</text>
+  <text x="358" y="404" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Static tool schema across turns</text>
+  <rect x="672" y="104" width="268" height="140" rx="10" fill="#EEF2FF" stroke="none"/>
+  <path d="M 681.2 105.4 Q 805.5 103.5 928.8 103.7 Q 939.3 104.0 938.7 112.9 Q 938.6 175.2 940.8 233.2 Q 939.4 243.2 930.0 244.0 Q 806.6 244.3 680.7 244.2 Q 670.7 243.8 670.8 233.6 Q 671.0 174.6 671.7 114.8 Q 670.8 103.3 682.0 103.9" fill="none" stroke="#4F46E5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 680.5 104.5 Q 806.2 105.3 931.8 105.0 Q 939.1 104.5 939.9 112.2 Q 940.4 173.1 939.0 234.5 Q 939.0 245.6 931.5 242.8 Q 807.8 242.8 682.5 245.5 Q 671.4 245.1 672.0 232.9 Q 673.2 174.0 673.0 115.5 Q 671.7 105.9 682.9 104.8" fill="none" stroke="#4F46E5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="686" y="130" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="15" font-weight="700" fill="#0f172a">5. 3-Step Prompt Cache Pipe</text>
+  <path d="M 684 138 Q 806.0 137 928 138.5" fill="none" stroke="#4F46E5" stroke-width="1.2" opacity="0.45"/>
+  <text x="686" y="159" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Step 1: extract_obligations (W)</text>
+  <text x="686" y="178" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Step 2: detect_contradictions (R)</text>
+  <text x="686" y="197" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Step 3: compliance_audit (R)</text>
+  <text x="686" y="216" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• -28.08% total / -51.4% Steps 2-3</text>
+  <rect x="672" y="292" width="268" height="140" rx="10" fill="#D1FAE5" stroke="none"/>
+  <path d="M 682.2 292.8 Q 805.0 291.0 930.9 293.1 Q 940.5 293.0 941.1 303.1 Q 941.2 361.7 938.7 421.6 Q 941.0 432.4 929.0 431.3 Q 805.7 430.7 682.6 432.0 Q 673.2 432.7 671.8 421.1 Q 672.2 363.4 672.7 301.1 Q 671.0 291.0 682.0 290.8" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 683.6 292.0 Q 806.1 292.6 929.7 292.4 Q 938.3 293.7 941.9 303.7 Q 939.8 360.4 938.5 422.2 Q 939.7 432.1 931.1 433.7 Q 806.7 433.0 682.4 432.2 Q 671.5 431.2 673.8 423.0 Q 672.6 360.3 673.1 301.3 Q 671.5 291.7 683.0 290.9" fill="none" stroke="#059669" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="686" y="318" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="15" font-weight="700" fill="#0f172a">6. Verbatim Citation Gate</text>
+  <path d="M 684 326 Q 806.0 325 928 326.5" fill="none" stroke="#059669" stroke-width="1.2" opacity="0.45"/>
+  <text x="686" y="347" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• backend/app/verifier.py</text>
+  <text x="686" y="366" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Pydantic VerifiedCitation model</text>
+  <text x="686" y="385" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• doc_text[start:end] == quote</text>
+  <text x="686" y="404" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• 505/505 live · 13/13 rejected</text>
+  <rect x="996" y="104" width="268" height="140" rx="10" fill="#F3E8FF" stroke="none"/>
+  <path d="M 1006.2 102.8 Q 1130.7 103.2 1254.8 103.3 Q 1264.0 102.6 1263.3 112.7 Q 1263.2 173.8 1262.7 233.9 Q 1262.9 243.6 1252.7 243.9 Q 1129.7 243.8 1006.2 242.9 Q 997.1 243.2 994.6 234.6 Q 996.9 173.8 997.4 114.2 Q 995.3 102.7 1006.6 104.6" fill="none" stroke="#7C3AED" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 1007.6 103.1 Q 1131.9 105.4 1253.9 103.4 Q 1262.8 104.5 1264.0 115.3 Q 1262.8 174.2 1264.1 232.3 Q 1262.2 244.7 1255.5 243.9 Q 1128.6 245.7 1005.4 243.4 Q 995.1 243.3 996.6 233.9 Q 996.6 174.5 996.7 113.2 Q 997.2 102.2 1005.3 104.2" fill="none" stroke="#7C3AED" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="1010" y="130" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="15" font-weight="700" fill="#0f172a">7. Postgres job_checkpoints</text>
+  <path d="M 1008 138 Q 1130.0 137 1252 138.5" fill="none" stroke="#7C3AED" stroke-width="1.2" opacity="0.45"/>
+  <text x="1010" y="159" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• job_checkpoints (job_id, step)</text>
+  <text x="1010" y="178" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• payload JSONB + audit_events</text>
+  <text x="1010" y="197" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• GET /jobs/{id}/stream replay</text>
+  <text x="1010" y="216" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Reload = 0 Claude calls ($0.00)</text>
+  <rect x="996" y="292" width="268" height="140" rx="10" fill="#E2E8F0" stroke="none"/>
+  <path d="M 1007.2 292.8 Q 1131.3 290.7 1253.6 292.8 Q 1264.2 292.3 1265.4 302.8 Q 1263.2 360.8 1264.1 423.0 Q 1263.5 433.0 1253.2 430.7 Q 1129.3 430.8 1006.6 432.5 Q 995.8 433.0 996.6 420.7 Q 995.7 361.1 995.3 301.3 Q 995.4 292.5 1007.4 291.3" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 1006.2 292.2 Q 1129.9 291.9 1253.5 292.2 Q 1265.3 290.6 1262.2 301.1 Q 1264.6 360.5 1264.1 421.7 Q 1262.7 432.8 1255.1 433.6 Q 1130.2 432.5 1006.1 433.9 Q 995.4 431.4 996.1 422.3 Q 994.3 361.2 996.8 303.2 Q 995.7 290.8 1005.6 293.4" fill="none" stroke="#334155" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="1010" y="318" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="15" font-weight="700" fill="#0f172a">8. Docker, K8s &amp; CI/CD</text>
+  <path d="M 1008 326 Q 1130.0 325 1252 326.5" fill="none" stroke="#334155" stroke-width="1.2" opacity="0.45"/>
+  <text x="1010" y="347" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• docker-compose (API+PG16+Web)</text>
+  <text x="1010" y="366" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• k8s/deployment.yaml + probes</text>
+  <text x="1010" y="385" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• CloudFront OAC + Lambda URL</text>
+  <text x="1010" y="404" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• 38-test 25-packet GitHub CI</text>
+  <path d="M 159.0 244.0 Q 159.4 266.5 159.0 290.0" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr-1e293b)"/>
+  <rect x="115.7" y="256.8" width="87.0" height="20" rx="4" fill="#FFFDF7" stroke="#1e293b" stroke-width="1.15"/><text x="159.2" y="270.8" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">parse PDFs</text>
+  <path d="M 287.0 362.0 Q 328.0 278.7 342.0 195.0" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr-1e293b)"/>
+  <rect x="267.4" y="270.6" width="107.7" height="20" rx="4" fill="#FFFDF7" stroke="#1e293b" stroke-width="1.15"/><text x="321.2" y="284.6" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">cached prefix</text>
+  <path d="M 479.0 244.0 Q 478.8 265.6 479.0 290.0" fill="none" stroke="#DC2626" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#ex-arr-DC2626)"/>
+  <rect x="425.1" y="256.3" width="107.7" height="20" rx="4" fill="#FFFDF7" stroke="#DC2626" stroke-width="1.15"/><text x="478.9" y="270.3" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#DC2626">429/529 guard</text>
+  <path d="M 614.0 174.0 Q 643.2 172.8 670.0 174.0" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr-1e293b)"/>
+  <rect x="599.1" y="149.4" width="87.0" height="20" rx="4" fill="#FFFDF7" stroke="#1e293b" stroke-width="1.15"/><text x="642.6" y="163.4" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">cachePoint</text>
+  <path d="M 806.0 244.0 Q 806.7 266.5 806.0 290.0" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr-1e293b)"/>
+  <rect x="755.9" y="256.7" width="100.8" height="20" rx="4" fill="#FFFDF7" stroke="#1e293b" stroke-width="1.15"/><text x="806.3" y="270.7" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">toolUse JSON</text>
+  <path d="M 940.0 355.0 Q 980.5 274.6 994.0 195.0" fill="none" stroke="#059669" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr-059669)"/>
+  <rect x="916.5" y="266.8" width="114.6" height="20" rx="4" fill="#FFFDF7" stroke="#059669" stroke-width="1.15"/><text x="973.8" y="280.8" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#059669">verified JSONB</text>
+  <path d="M 940.0 174.0 Q 965.6 172.9 994.0 174.0" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#ex-arr-1e293b)"/>
+  <rect x="922.8" y="149.5" width="87.0" height="20" rx="4" fill="#FFFDF7" stroke="#1e293b" stroke-width="1.15"/><text x="966.3" y="163.5" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">stage save</text>
+  <path d="M 1130.0 244.0 Q 1129.5 265.9 1130.0 290.0" fill="none" stroke="#334155" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#ex-arr-334155)"/>
+  <rect x="1089.7" y="256.5" width="80.1" height="20" rx="4" fill="#FFFDF7" stroke="#334155" stroke-width="1.15"/><text x="1129.8" y="270.5" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#334155">deploy/CI</text>
 </svg>

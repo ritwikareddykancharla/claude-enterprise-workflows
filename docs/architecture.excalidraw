@@ -1,228 +1,510 @@
 {
   "type": "excalidraw",
   "version": 2,
-  "source": "claude-enterprise-workflows",
+  "source": "https://excalidraw.com",
   "elements": [
     {
-      "id": "fastapi_jwt",
-      "type": "rectangle",
-      "x": 36,
-      "y": 116,
-      "width": 248,
-      "height": 118,
-      "strokeColor": "#6D28D9",
-      "backgroundColor": "#EDE9FE",
+      "id": "c87649bd-df21-543a-8fe0-4fe63b6b0422",
+      "type": "text",
+      "x": 32,
+      "y": 16,
+      "width": 980,
+      "height": 30,
+      "text": "Claude Enterprise Workflows \u2014 System & Data-Flow Architecture",
+      "fontSize": 22,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
       "roughness": 1,
-      "roundness": { "type": 3 },
-      "seed": 7001
+      "opacity": 100
     },
     {
-      "id": "fastapi_jwt_t",
+      "id": "d3b3b69d-ba52-5dbd-8fdd-fa01bd8e1488",
       "type": "text",
-      "x": 48,
-      "y": 128,
-      "width": 224,
-      "height": 96,
-      "text": "FastAPI REST + PyJWT Auth\nPOST /api/jobs/upload (2-5 PDFs)\nPOST /api/jobs (JSON packets)\nHS256 JWT (/api/auth/token)\nREQUIRE_AUTH=1 bearer guard",
+      "x": 32,
+      "y": 46,
+      "width": 1120,
+      "height": 20,
+      "text": "Excalidraw Blueprint \u00b7 Multi-PDF pypdf Ingestion, Unified Anthropic/Bedrock Prompt Caching, Postgres JSONB Checkpoints & Verbatim Gate",
       "fontSize": 13,
       "fontFamily": 1,
-      "strokeColor": "#171226"
+      "strokeColor": "#475569",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
     },
     {
-      "id": "pypdf_mcp",
+      "id": "w1",
       "type": "rectangle",
-      "x": 36,
-      "y": 270,
-      "width": 248,
-      "height": 106,
-      "strokeColor": "#BE185D",
-      "backgroundColor": "#FCE7F3",
-      "fillStyle": "solid",
+      "x": 32,
+      "y": 104,
+      "width": 255,
+      "height": 140,
+      "strokeColor": "#0369A1",
+      "backgroundColor": "#E0F2FE",
+      "fillStyle": "hachure",
       "strokeWidth": 2,
       "roughness": 1,
-      "roundness": { "type": 3 },
-      "seed": 7002
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
     },
     {
-      "id": "pypdf_mcp_t",
+      "id": "w1_txt",
       "type": "text",
-      "x": 48,
-      "y": 282,
-      "width": 224,
-      "height": 84,
-      "text": "PDF Parser (pypdf) + MCP\npypdf.PdfReader text extraction\nDeterministic (start, end) offsets\n5 strict MCP JSON-RPC 2.0 tools\nStep 1 checkpoint: ingesting",
+      "x": 44,
+      "y": 114,
+      "width": 231,
+      "height": 120,
+      "text": "1. React UI & PyJWT Auth\n\u2022 POST /api/auth/token (HS256)\n\u2022 REQUIRE_AUTH=1 global guard\n\u2022 POST /api/jobs/upload (2-5 PDF)\n\u2022 Live SSE + highlight jump UI",
       "fontSize": 13,
       "fontFamily": 1,
-      "strokeColor": "#171226"
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
     },
     {
-      "id": "claude_adapter",
+      "id": "w2",
       "type": "rectangle",
-      "x": 352,
-      "y": 116,
-      "width": 268,
-      "height": 118,
-      "strokeColor": "#4338CA",
-      "backgroundColor": "#E0E7FF",
-      "fillStyle": "solid",
+      "x": 32,
+      "y": 292,
+      "width": 255,
+      "height": 140,
+      "strokeColor": "#0D9488",
+      "backgroundColor": "#CCFBF1",
+      "fillStyle": "hachure",
       "strokeWidth": 2,
       "roughness": 1,
-      "roundness": { "type": 3 },
-      "seed": 7003
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
     },
     {
-      "id": "claude_adapter_t",
+      "id": "w2_txt",
       "type": "text",
-      "x": 364,
-      "y": 128,
-      "width": 244,
-      "height": 96,
-      "text": "Unified Claude Adapter\nPROVIDER=anthropic | bedrock\nClaude Haiku 4.5 & Sonnet 4.6\ncache_control / cachePoint: default\ntenacity 429/529 jitter backoff",
+      "x": 44,
+      "y": 302,
+      "width": 231,
+      "height": 120,
+      "text": "2. pypdf Offset Extractor\n\u2022 backend/app/pdf_parser.py\n\u2022 pypdf.PdfReader normalization\n\u2022 Deterministic (start, end) map\n\u2022 Saves 'ingesting' checkpoint",
       "fontSize": 13,
       "fontFamily": 1,
-      "strokeColor": "#171226"
-    },
-    {
-      "id": "cached_steps",
-      "type": "rectangle",
-      "x": 352,
-      "y": 270,
-      "width": 268,
-      "height": 106,
-      "strokeColor": "#0891B2",
-      "backgroundColor": "#CFFAFE",
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
       "fillStyle": "solid",
-      "strokeWidth": 2,
+      "strokeWidth": 1,
       "roughness": 1,
-      "roundness": { "type": 3 },
-      "seed": 7004
+      "opacity": 100
     },
     {
-      "id": "cached_steps_t",
-      "type": "text",
-      "x": 364,
-      "y": 282,
-      "width": 244,
-      "height": 84,
-      "text": "3-Step Cached Extraction\nStatic toolConfig preserves prefix\n1. extract_obligations (cache write)\n2. detect_contradictions (cache read)\n3. compliance_audit_summary (read)",
-      "fontSize": 13,
-      "fontFamily": 1,
-      "strokeColor": "#171226"
-    },
-    {
-      "id": "verbatim_verifier",
+      "id": "w3",
       "type": "rectangle",
-      "x": 688,
-      "y": 116,
-      "width": 268,
-      "height": 118,
-      "strokeColor": "#059669",
-      "backgroundColor": "#DCFCE7",
-      "fillStyle": "solid",
-      "strokeWidth": 2,
-      "roughness": 1,
-      "roundness": { "type": 3 },
-      "seed": 7005
-    },
-    {
-      "id": "verbatim_verifier_t",
-      "type": "text",
-      "x": 700,
-      "y": 128,
-      "width": 244,
-      "height": 96,
-      "text": "Verbatim Citation Verifier\nPydantic VerifiedCitation model:\n(doc_id, start_char, end_char, quote)\ndoc_text[start:end] == quote gate\nDrops fabricated quotes pre-save",
-      "fontSize": 13,
-      "fontFamily": 1,
-      "strokeColor": "#171226"
-    },
-    {
-      "id": "pg_checkpoints",
-      "type": "rectangle",
-      "x": 688,
-      "y": 270,
-      "width": 268,
-      "height": 106,
-      "strokeColor": "#D97706",
+      "x": 344,
+      "y": 104,
+      "width": 270,
+      "height": 140,
+      "strokeColor": "#B45309",
       "backgroundColor": "#FEF3C7",
-      "fillStyle": "solid",
+      "fillStyle": "hachure",
       "strokeWidth": 2,
       "roughness": 1,
-      "roundness": { "type": 3 },
-      "seed": 7006
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
     },
     {
-      "id": "pg_checkpoints_t",
+      "id": "w3_txt",
       "type": "text",
-      "x": 700,
-      "y": 282,
+      "x": 356,
+      "y": 114,
+      "width": 246,
+      "height": 120,
+      "text": "3. Unified Claude Adapter\n\u2022 PROVIDER=anthropic | bedrock\n\u2022 Claude Haiku 4.5 & Sonnet 4.6\n\u2022 Anthropic cache_control: ephem\n\u2022 Bedrock cachePoint: default",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "w4",
+      "type": "rectangle",
+      "x": 344,
+      "y": 292,
+      "width": 270,
+      "height": 140,
+      "strokeColor": "#DC2626",
+      "backgroundColor": "#FEE2E2",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "w4_txt",
+      "type": "text",
+      "x": 356,
+      "y": 302,
+      "width": 246,
+      "height": 120,
+      "text": "4. Backoff & Circuit Breaker\n\u2022 tenacity wait_exponential_jitter\n\u2022 Retries 429/529/Throttling\n\u2022 3-state CircuitBreaker guard\n\u2022 Static tool schema across turns",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "w5",
+      "type": "rectangle",
+      "x": 672,
+      "y": 104,
+      "width": 268,
+      "height": 140,
+      "strokeColor": "#4F46E5",
+      "backgroundColor": "#EEF2FF",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "w5_txt",
+      "type": "text",
+      "x": 684,
+      "y": 114,
       "width": 244,
-      "height": 84,
-      "text": "PostgreSQL job_checkpoints\nPK(job_id, step_name) + JSONB\nGET /jobs/{job_id}/stream (SSE)\nReload replays DB (replayed: true)\nZero duplicate Claude API billing",
+      "height": 120,
+      "text": "5. 3-Step Prompt Cache Pipe\n\u2022 Step 1: extract_obligations (W)\n\u2022 Step 2: detect_contradictions (R)\n\u2022 Step 3: compliance_audit (R)\n\u2022 -28.08% total / -51.4% Steps 2-3",
       "fontSize": 13,
       "fontFamily": 1,
-      "strokeColor": "#171226"
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
     },
     {
-      "id": "workbench_ui",
+      "id": "w6",
       "type": "rectangle",
-      "x": 1024,
-      "y": 116,
-      "width": 260,
-      "height": 118,
-      "strokeColor": "#6D28D9",
-      "backgroundColor": "#EDE9FE",
-      "fillStyle": "solid",
+      "x": 672,
+      "y": 292,
+      "width": 268,
+      "height": 140,
+      "strokeColor": "#059669",
+      "backgroundColor": "#D1FAE5",
+      "fillStyle": "hachure",
       "strokeWidth": 2,
       "roughness": 1,
-      "roundness": { "type": 3 },
-      "seed": 7007
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
     },
     {
-      "id": "workbench_ui_t",
+      "id": "w6_txt",
       "type": "text",
-      "x": 1036,
-      "y": 128,
-      "width": 236,
-      "height": 96,
-      "text": "Highlight & Replay UI\n2-5 PDF drag-and-drop uploader\nLive SSE step trace + Reload button\nClickable (start..end) span viewer\nLive 25-packet Bedrock SVG charts",
+      "x": 684,
+      "y": 302,
+      "width": 244,
+      "height": 120,
+      "text": "6. Verbatim Citation Gate\n\u2022 backend/app/verifier.py\n\u2022 Pydantic VerifiedCitation model\n\u2022 doc_text[start:end] == quote\n\u2022 505/505 live \u00b7 13/13 rejected",
       "fontSize": 13,
       "fontFamily": 1,
-      "strokeColor": "#171226"
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
     },
     {
-      "id": "docker_k8s_ci",
+      "id": "w7",
       "type": "rectangle",
-      "x": 1024,
-      "y": 270,
-      "width": 260,
-      "height": 106,
-      "strokeColor": "#1C1530",
-      "backgroundColor": "#F4F4F5",
-      "fillStyle": "solid",
+      "x": 996,
+      "y": 104,
+      "width": 268,
+      "height": 140,
+      "strokeColor": "#7C3AED",
+      "backgroundColor": "#F3E8FF",
+      "fillStyle": "hachure",
       "strokeWidth": 2,
       "roughness": 1,
-      "roundness": { "type": 3 },
-      "seed": 7008
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
     },
     {
-      "id": "docker_k8s_ci_t",
+      "id": "w7_txt",
       "type": "text",
-      "x": 1036,
-      "y": 282,
-      "width": 236,
-      "height": 84,
-      "text": "Docker, Kubernetes & CI\ndocker-compose (API + PG16 + Web)\nk8s/deployment.yaml (Probes + CM)\nGitHub Actions: 38 Pytest (25 pkts)\nAWS CloudFront OAC + Lambda URL",
+      "x": 1008,
+      "y": 114,
+      "width": 244,
+      "height": 120,
+      "text": "7. Postgres job_checkpoints\n\u2022 job_checkpoints (job_id, step)\n\u2022 payload JSONB + audit_events\n\u2022 GET /jobs/{id}/stream replay\n\u2022 Reload = 0 Claude calls ($0.00)",
       "fontSize": 13,
       "fontFamily": 1,
-      "strokeColor": "#171226"
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "w8",
+      "type": "rectangle",
+      "x": 996,
+      "y": 292,
+      "width": 268,
+      "height": 140,
+      "strokeColor": "#334155",
+      "backgroundColor": "#E2E8F0",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "w8_txt",
+      "type": "text",
+      "x": 1008,
+      "y": 302,
+      "width": 244,
+      "height": 120,
+      "text": "8. Docker, K8s & CI/CD\n\u2022 docker-compose (API+PG16+Web)\n\u2022 k8s/deployment.yaml + probes\n\u2022 CloudFront OAC + Lambda URL\n\u2022 38-test 25-packet GitHub CI",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "edge_0",
+      "type": "arrow",
+      "x": 159,
+      "y": 244,
+      "width": 0,
+      "height": 46,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          46
+        ]
+      ],
+      "strokeColor": "#1e293b",
+      "strokeStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    },
+    {
+      "id": "edge_1",
+      "type": "arrow",
+      "x": 287,
+      "y": 362,
+      "width": 55,
+      "height": 167,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          55,
+          -167
+        ]
+      ],
+      "strokeColor": "#1e293b",
+      "strokeStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    },
+    {
+      "id": "edge_2",
+      "type": "arrow",
+      "x": 479,
+      "y": 244,
+      "width": 0,
+      "height": 46,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          46
+        ]
+      ],
+      "strokeColor": "#DC2626",
+      "strokeStyle": "dashed",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    },
+    {
+      "id": "edge_3",
+      "type": "arrow",
+      "x": 614,
+      "y": 174,
+      "width": 56,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          56,
+          0
+        ]
+      ],
+      "strokeColor": "#1e293b",
+      "strokeStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    },
+    {
+      "id": "edge_4",
+      "type": "arrow",
+      "x": 806,
+      "y": 244,
+      "width": 0,
+      "height": 46,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          46
+        ]
+      ],
+      "strokeColor": "#1e293b",
+      "strokeStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    },
+    {
+      "id": "edge_5",
+      "type": "arrow",
+      "x": 940,
+      "y": 355,
+      "width": 54,
+      "height": 160,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          54,
+          -160
+        ]
+      ],
+      "strokeColor": "#059669",
+      "strokeStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    },
+    {
+      "id": "edge_6",
+      "type": "arrow",
+      "x": 940,
+      "y": 174,
+      "width": 54,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          54,
+          0
+        ]
+      ],
+      "strokeColor": "#1e293b",
+      "strokeStyle": "dashed",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    },
+    {
+      "id": "edge_7",
+      "type": "arrow",
+      "x": 1130,
+      "y": 244,
+      "width": 0,
+      "height": 46,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          46
+        ]
+      ],
+      "strokeColor": "#334155",
+      "strokeStyle": "dashed",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
     }
   ],
   "appState": {
-    "viewBackgroundColor": "#FAF8FF",
-    "gridSize": 20
+    "viewBackgroundColor": "#FFFDF7",
+    "gridSize": 24
   },
   "files": {}
 }

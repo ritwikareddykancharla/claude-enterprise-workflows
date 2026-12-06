@@ -378,9 +378,9 @@
         <span class="eyebrow">FastAPI · PostgreSQL job_checkpoints · Anthropic &amp; AWS Bedrock Prompt Caching · pypdf · PyJWT · K8s</span>
         <span class="runtime-pill" id="runtime-pill"><span class="pulse-dot"></span>Connecting to live AWS API…</span>
       </div>
-      <h1>Production multi-PDF Claude workflows with resumable SSE &amp; verbatim citation verification.</h1>
+      <h1>Multi-PDF contract audits that resume after reload and verify every quote.</h1>
       <p class="hero-sub">
-        Built for regulated enterprise knowledge work where legal, security, and SRE teams audit multi-document bundles — <strong>Vendor MSAs</strong>, <strong>Data Processing Addenda (DPAs)</strong>, and <strong>Operational SOPs / Runbooks</strong>. Ingests 2–5 company PDFs via <span class="mono">pypdf</span>, executes a unified Claude adapter across <strong>Anthropic Direct</strong> and <strong>AWS Bedrock</strong> (<strong>Claude Haiku 4.5</strong> &amp; <strong>Claude Sonnet 4.6</strong>) with prompt caching and <span class="mono">tenacity</span> backoff, checkpoints every stage in <strong>PostgreSQL <span class="mono">job_checkpoints</span></strong> so browser refreshes replay SSE at zero re-billing, and verifies every citation verbatim in Python before saving or highlighting.
+        Audits 2–5 vendor PDFs at once to extract obligations and flag cross-document conflicts like mismatched breach SLAs or retention windows. Caches the shared document prefix across turns, verifies every quote verbatim in Python, and replays saved steps on reload at $0.00.
       </p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#workbench">Launch Multi-PDF &amp; Checkpoint Replay Workbench</a>
@@ -423,17 +423,17 @@
 
       <div class="story-grid">
         <div class="card" style="border-top:5px solid var(--fail);">
-          <span class="tag tag-fail" style="margin-bottom:0.5rem;">Enterprise Risk Without Structured Workflows</span>
-          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Cross-document SLA drift, re-billed disconnects &amp; unverified quotes</h3>
+          <span class="tag tag-fail" style="margin-bottom:0.5rem;">Without This System (Stateless Wrapper)</span>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Re-billed refreshes, paraphrased quotes &amp; missed SLA conflicts</h3>
           <p class="serif" style="font-size:0.98rem;color:var(--ink-muted);line-height:1.6;">
-            Enterprise advisory and procurement teams review multi-PDF contract bundles where an <strong>MSA v4.2</strong> allows a <strong>72-hour</strong> breach notice, <strong>4-hour</strong> RTO, and <strong>7-year</strong> SEC audit retention — while the <strong>DPA v3.1</strong> mandates <strong>24-hour</strong> breach reporting and the <strong>DR Runbook</strong> enforces a <strong>15-minute</strong> failover target and a <strong>90-day S3 purge</strong>. Ad-hoc LLM wrappers re-send 25+ pages uncached on every turn, re-invoke Claude when a user refreshes their browser mid-stream, and emit paraphrased citations that fail legal audit sign-off.
+            Suppose a legal team uploads a 35-page vendor MSA alongside a privacy addendum and a DR runbook. The MSA allows <strong>72 hours</strong> for breach notice and <strong>7-year</strong> log retention, while the addendum demands <strong>24 hours</strong> and the runbook purges logs after <strong>90 days</strong>. A naive script re-sends all 35 pages uncached every turn, paraphrases citations, and re-bills Claude if the tab refreshes.
           </p>
         </div>
         <div class="card" style="border-top:5px solid var(--pass);">
-          <span class="tag tag-pass" style="margin-bottom:0.5rem;">Production Claude Enterprise Workflows</span>
-          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Prompt-cached Claude Converse, Postgres checkpoints &amp; Python span verification</h3>
+          <span class="tag tag-pass" style="margin-bottom:0.5rem;">With This System (Cached &amp; Checkpointed)</span>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">One cached prefix, exact span checks &amp; $0.00 reload replay</h3>
           <p class="serif" style="font-size:0.98rem;color:var(--ink-muted);line-height:1.6;">
-            Upload 2–5 PDFs via <span class="mono" style="font-size:0.75rem;">POST /api/jobs/upload</span> (<span class="mono" style="font-size:0.75rem;">pypdf</span>), execute multi-step extraction over one static cached document prefix (<span class="mono" style="font-size:0.75rem;">cachePoint: default</span> / <span class="mono" style="font-size:0.75rem;">cache_control: ephemeral</span>), persist each completed step into PostgreSQL <span class="mono" style="font-size:0.75rem;">job_checkpoints</span> so <span class="mono" style="font-size:0.75rem;">GET /jobs/{job_id}/stream</span> replays completed steps at $0.00, and enforce Python verbatim verification asserting <span class="mono" style="font-size:0.75rem;">doc_text[start_char:end_char] == quote</span> before saving or rendering highlights.
+            Each PDF is parsed once with deterministic character offsets. A single cached document prefix powers all three Claude turns — cutting follow-up token cost by <strong>51.4%</strong>. Every quote is checked verbatim against <span class="mono" style="font-size:0.76rem;">doc_text[start:end]</span> in Python, and completed stages save to PostgreSQL so reloading replays progress at <strong>$0.00</strong>.
           </p>
         </div>
       </div>
@@ -441,68 +441,62 @@
 
     <!-- §01 PROBLEM -->
     <section class="section" id="problem">
-      <div class="section-kicker">01 · Enterprise Problem &amp; End-to-End Walkthrough</div>
-      <h2>Why naive LLM document prototypes fail in regulated enterprise delivery</h2>
+      <div class="section-kicker">01 · The Problem</div>
+      <h2>Three ways ad-hoc LLM scripts fail enterprise document audits</h2>
       <p class="section-intro">
-        In financial services, healthcare, supply chain, and federal advisory engagements, signing off on a vendor onboarding packet requires reconciling 2–5 separate PDFs authored by different teams. A legal counsel owns the Master Services Agreement, privacy officers amend the Data Processing Addendum, and platform SREs maintain the Disaster Recovery Runbook. Moving an AI workflow from a notebook script into enterprise production exposes four concrete failure modes that this system solves end-to-end:
+        Approving a single vendor packet requires cross-checking PDFs written by legal, privacy, and SRE teams. Moving that workflow out of a notebook exposes three immediate failures:
       </p>
       <div class="problem-grid">
         <div class="problem-card" style="border-top-color:var(--accent);">
           <div>
-            <span class="tag tag-accent">Failure Mode 01 · Spend &amp; Throttling</span>
-            <h3>Uncached Multi-Turn Spend &amp; 429/529 Stalls</h3>
-            <p>Sending a 25-page multi-PDF context from scratch on every workflow turn (extraction, contradiction detection, executive audit summary) multiplies input token costs. Under real cloud concurrency, unguarded HTTP calls also fail abruptly on Anthropic <span class="mono">429/529</span> or AWS Bedrock <span class="mono">ThrottlingException</span>.</p>
+            <span class="tag tag-accent">Failure 01 · Uncached Spend</span>
+            <h3>Re-Sending 30 Pages Every Turn &amp; Crashing on 429s</h3>
+            <p>Sending the full contract packet from scratch for extraction, conflict detection, and summarization multiplies input token spend. Unguarded clients also crash mid-job on Anthropic <span class="mono">429/529</span> or Bedrock throttling.</p>
           </div>
-          <div class="problem-stat" style="background:var(--accent-soft);color:var(--accent);">Fix: Unified Claude Adapter + Static Cached Prefix + tenacity Exponential Jitter Backoff</div>
+          <div class="problem-stat" style="background:var(--accent-soft);color:var(--accent);">Live Bedrock: −28.08% total cost · −51.40% on Steps 2–3</div>
         </div>
         <div class="problem-card" style="border-top-color:var(--fail);">
           <div>
-            <span class="tag tag-fail">Failure Mode 02 · Reliability &amp; Re-Billing</span>
-            <h3>Stateless Streams Re-Bill Claude on Browser Reload</h3>
-            <p>Multi-document analysis pipelines run 10–15 seconds across ingestion, Claude inference, and verification. When a user refreshes the page or drops VPN connectivity mid-stream, stateless endpoints restart from step one — burning duplicate Claude tokens and losing partial progress.</p>
+            <span class="tag tag-fail">Failure 02 · Lost Progress</span>
+            <h3>Browser Reloads Restart Streams &amp; Double-Bill Claude</h3>
+            <p>Multi-document analysis runs 11–13 seconds end-to-end. If a reviewer refreshes their browser or drops VPN mid-stream, stateless endpoints start over and charge tokens twice.</p>
           </div>
-          <div class="problem-stat">Fix: PostgreSQL job_checkpoints + Resumable GET /jobs/{job_id}/stream SSE Replay ($0.00)</div>
+          <div class="problem-stat">Verified: PostgreSQL job_checkpoints replays SSE with 0 Claude calls ($0.00)</div>
         </div>
         <div class="problem-card" style="border-top-color:var(--warn);">
           <div>
-            <span class="tag tag-warn">Failure Mode 03 · Trust &amp; Cross-Doc Drift</span>
-            <h3>Paraphrased Citations &amp; Silent Unit Mismatches</h3>
-            <p>Legal and compliance leads cannot approve summaries that paraphrase binding clauses or miss unit-mismatched SLA collisions (<span class="mono">4 hours</span> in an MSA vs. <span class="mono">15 minutes</span> in an SRE runbook; <span class="mono">7 years</span> vs. <span class="mono">90-day S3 purge</span>). Every claim must point to an auditable verbatim character span.</p>
+            <span class="tag tag-warn">Failure 03 · Unverified Quotes</span>
+            <h3>Paraphrased Citations &amp; Unit-Mismatched Conflicts</h3>
+            <p>Counsel cannot sign off on paraphrased clauses, and chunk-only RAG misses conflicts across units (<span class="mono">4 hours</span> vs. <span class="mono">15 minutes</span>; <span class="mono">7 years</span> vs. <span class="mono">90 days</span>).</p>
           </div>
-          <div class="problem-stat" style="background:var(--pass-soft);color:var(--pass);">Fix: Pydantic VerifiedCitation + Exact Python Substring Gate Before DB Persistence</div>
+          <div class="problem-stat" style="background:var(--pass-soft);color:var(--pass);">Live Bedrock: 505/505 quotes verified · 84/84 conflicts · 13/13 probes dropped</div>
         </div>
-      </div>
-
-      <div class="callout-guide" style="margin-top:1.35rem;">
-        <strong>End-to-End Request Lifecycle (How All Production Layers Fit Together):</strong>
-        <ul>
-          <li><strong>Step 1 — Authenticated Multi-PDF Ingestion (<span class="mono">PyJWT</span> + <span class="mono">pypdf</span>):</strong> Client authenticates with an HS256 JWT bearer token (<span class="mono">POST /api/auth/token</span>; enforced globally when <span class="mono">REQUIRE_AUTH=1</span>) and uploads 2–5 PDFs to <span class="mono">POST /api/jobs/upload</span>. <span class="mono">pypdf.PdfReader</span> normalizes text with deterministic character offsets and commits the <span class="mono">ingesting</span> checkpoint to PostgreSQL.</li>
-          <li><strong>Step 2 — Unified Prompt-Cached Claude Inference (<span class="mono">PROVIDER=anthropic|bedrock</span>):</strong> A single Python adapter routes to Anthropic Direct (<span class="mono">cache_control: ephemeral</span>) or AWS Bedrock Converse (<span class="mono">cachePoint: default</span>) using <strong>Claude Haiku 4.5</strong> or <strong>Claude Sonnet 4.6</strong>. Keeping the tool schema and shared document block static across turns writes the prompt cache on Step 1 and hits cache reads at a 90% input discount on Steps 2 &amp; 3, protected by <span class="mono">tenacity</span> jitter backoff and a 3-state circuit breaker.</li>
-          <li><strong>Step 3 — Deterministic Citation Verification &amp; Checkpointed SSE Replay:</strong> Before any obligation or cross-document contradiction reaches the database or UI, <span class="mono">backend/app/verifier.py</span> enforces Pydantic <span class="mono">VerifiedCitation(doc_id, start_char, end_char, quote)</span> and verifies <span class="mono">doc_text[start_char:end_char] == quote</span> in Python, dropping any unverified quote. Every completed stage is saved in <span class="mono">job_checkpoints</span> so reconnecting to <span class="mono">GET /jobs/{job_id}/stream</span> replays saved stages immediately with zero Claude API calls.</li>
-          <li><strong>Step 4 — Container, Kubernetes &amp; CI/CD Delivery:</strong> Packaged for local and production operations with <span class="mono">Dockerfile</span>, <span class="mono">docker-compose.yml</span> (FastAPI + PostgreSQL 16 + Nginx), <span class="mono">k8s/deployment.yaml</span> (Deployment, ClusterIP Service, ConfigMap, Secret refs, liveness/readiness probes), AWS CloudFront + Lambda, and a 38-test 25-packet GitHub Actions Pytest suite.</li>
-        </ul>
       </div>
     </section>
 
     <!-- §02 ARCHITECTURE -->
     <section class="section" id="architecture">
       <div class="section-kicker">02 · Architecture</div>
-      <h2>Full-Stack Cloud &amp; Container Topology (FastAPI, PostgreSQL, Bedrock/Anthropic, K8s)</h2>
+      <h2>System Data-Flow &amp; Prompt-Cache / SSE Reload Sequence</h2>
       <p class="section-intro">
-        Deploys seamlessly via <strong>Docker Compose</strong> (FastAPI + PostgreSQL 16 + Nginx web), <strong>Kubernetes</strong> (<span class="mono">k8s/deployment.yaml</span> with ConfigMap, Secret refs, and liveness/readiness probes), or <strong>Amazon CloudFront + S3 OAC + AWS Lambda Function URL</strong> behind <span class="mono">/api/*</span>.
+        Switch between the <strong>System &amp; Data-Flow</strong> blueprint and the <strong>Execution &amp; Failure-Recovery Sequence</strong> tracing Step 1 cache writes, Steps 2–3 cache reads, verbatim checks, and zero-cost SSE replay on browser reload.
       </p>
       <div class="arch-toolbar">
-        <span class="mono" style="font-size:0.74rem;font-weight:700;">System Architecture Diagram (./architecture.svg)</span>
-        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+        <div style="display:flex;gap:0.42rem;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-primary" id="diag-tab-arch" onclick="setArchDiagram('arch')">1. System &amp; Data-Flow</button>
+          <button class="btn btn-secondary" id="diag-tab-seq" onclick="setArchDiagram('seq')">2. Execution &amp; Failure-Recovery Sequence</button>
+        </div>
+        <div style="display:flex;gap:0.42rem;flex-wrap:wrap;align-items:center;">
           <button class="btn btn-secondary mono" id="zoom-100" onclick="setArchZoom(1.0)">100%</button>
           <button class="btn btn-secondary mono" id="zoom-125" onclick="setArchZoom(1.25)">125%</button>
-          <button class="btn btn-secondary mono" onclick="setArchZoom(1.0)">Reset</button>
-          <a class="btn btn-primary" href="./architecture.svg" download="claude-enterprise-workflows-architecture.svg">Download SVG</a>
-          <a class="btn btn-blue" href="https://github.com/ritwikareddykancharla/claude-enterprise-workflows" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          <button class="btn btn-secondary mono" id="zoom-150" onclick="setArchZoom(1.5)">150%</button>
+          <span class="tag tag-accent" id="arch-pct">100%</span>
+          <a class="btn btn-secondary" id="arch-dl-svg" href="./architecture.svg" download="claude-enterprise-workflows-architecture.svg">Download SVG</a>
+          <a class="btn btn-blue" id="arch-gh-ex" href="https://github.com/ritwikareddykancharla/claude-enterprise-workflows/blob/main/docs/architecture.excalidraw" target="_blank" rel="noopener noreferrer">.excalidraw ↗</a>
         </div>
       </div>
       <div class="arch-viewport">
-        <img id="arch-img" class="arch-img" src="./architecture.svg" alt="Claude Enterprise Workflows Architecture Diagram" />
+        <img id="arch-img" class="arch-img" src="./architecture.svg" alt="Claude Enterprise Workflows Excalidraw Architecture Diagram" />
       </div>
     </section>
 
@@ -858,8 +852,11 @@ CREATE TABLE IF NOT EXISTS job_checkpoints (
       <div class="section-kicker">06 · Live AWS Bedrock Benchmarks — 25 Enterprise Packets (150 Real Converse Calls)</div>
       <h2>100% Real Live AWS Bedrock Claude Prompt-Caching Measurements</h2>
       <p class="section-intro" id="bench-intro">
-        Hydrated live from <span class="mono">GET /api/benchmark</span> (<span class="mono">benchmarks/results.json</span>) backed by every raw Bedrock Converse response in <span class="mono">benchmarks/live_bedrock_25packets.jsonl</span>. Every packet executed 3 live steps (<span class="mono">extract_obligations</span>, <span class="mono">detect_contradictions</span>, <span class="mono">compliance_audit_summary</span>) in both uncached and prompt-cached modes on <strong>Claude Haiku 4.5</strong> over AWS Bedrock Converse (<span class="mono">us-west-2</span>).
+        All 25 multi-document packets (150 live Bedrock Converse calls) ran on <strong>Claude Haiku 4.5</strong> in both uncached and prompt-cached modes across 16–40 page bundles.
       </p>
+      <div class="callout-guide" style="margin-bottom:1.15rem;">
+        <strong>Engineering Takeaway:</strong> Prompt caching cut total 3-step cost by <strong>28.08%</strong> (<strong>51.40%</strong> on Steps 2–3) while catching <strong>84/84</strong> planted conflicts and verifying <strong>505/505</strong> quotes verbatim. Total p95 latency moved only 0.66% (12.89s → 12.80s) because output token generation — not 5K-token prefill — dominates Haiku response time, proving that caching is primarily a unit-economics win at this document size.
+      </div>
 
       <!-- SVG Cost Comparison Chart -->
       <div class="chart-box">
@@ -909,7 +906,7 @@ CREATE TABLE IF NOT EXISTS job_checkpoints (
       <!-- Per-Packet 25-Run Table -->
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.65rem;">
         <strong style="font-size:0.98rem;">Per-Packet Live AWS Bedrock Telemetry (All 25 Packets)</strong>
-        <span class="tag tag-accent" id="bench-total-spend-tag">Total Live AWS Spend: Loading…</span>
+        <span class="tag tag-accent" id="bench-total-spend-tag">Total Live AWS Spend: $1.210211 USD (150 calls)</span>
       </div>
       <div class="table-wrap" style="max-height:440px;overflow-y:auto;">
         <table class="tbl">
@@ -1007,11 +1004,45 @@ CREATE TABLE IF NOT EXISTS job_checkpoints (
       document.getElementById("theme-btn").textContent = nxt === "light" ? "Dark Mode" : "Light Mode";
     }
 
+    const ARCH_DIAGRAMS = {
+      arch: {
+        svg: "./architecture.svg",
+        dl: "claude-enterprise-workflows-architecture.svg",
+        gh: "https://github.com/ritwikareddykancharla/claude-enterprise-workflows/blob/main/docs/architecture.excalidraw",
+        alt: "Claude Enterprise Workflows — System & Data-Flow Excalidraw Diagram"
+      },
+      seq: {
+        svg: "./sequence_diagram.svg",
+        dl: "claude-enterprise-workflows-sequence.svg",
+        gh: "https://github.com/ritwikareddykancharla/claude-enterprise-workflows/blob/main/docs/sequence_diagram.excalidraw",
+        alt: "Claude Enterprise Workflows — Prompt Caching & SSE Checkpoint Replay Sequence Excalidraw Diagram"
+      }
+    };
+
+    function setArchDiagram(key) {
+      const cfg = ARCH_DIAGRAMS[key] || ARCH_DIAGRAMS.arch;
+      const img = document.getElementById("arch-img");
+      img.src = cfg.svg;
+      img.alt = cfg.alt;
+      document.getElementById("arch-dl-svg").href = cfg.svg;
+      document.getElementById("arch-dl-svg").setAttribute("download", cfg.dl);
+      document.getElementById("arch-gh-ex").href = cfg.gh;
+      ["arch", "seq"].forEach(k => {
+        const b = document.getElementById("diag-tab-" + k);
+        if (b) b.className = (k === key ? "btn btn-primary" : "btn btn-secondary");
+      });
+      setArchZoom(1.0);
+    }
+
     function setArchZoom(scale) {
       const img = document.getElementById("arch-img");
       img.style.width = Math.round(scale * 100) + "%";
       document.getElementById("zoom-100").className = "btn mono " + (scale === 1.0 ? "btn-primary" : "btn-secondary");
       document.getElementById("zoom-125").className = "btn mono " + (scale === 1.25 ? "btn-primary" : "btn-secondary");
+      const z150 = document.getElementById("zoom-150");
+      if (z150) z150.className = "btn mono " + (scale === 1.5 ? "btn-primary" : "btn-secondary");
+      const pct = document.getElementById("arch-pct");
+      if (pct) pct.textContent = Math.round(scale * 100) + "%";
     }
 
     function setProvider(p) {
