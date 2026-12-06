@@ -1,0 +1,242 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "claude-enterprise-workflows",
+  "elements": [
+    {
+      "id": "jwt",
+      "type": "rectangle",
+      "x": 36,
+      "y": 115,
+      "width": 236,
+      "height": 116,
+      "strokeColor": "#7C3AED",
+      "backgroundColor": "#EDE9FE",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 6000
+    },
+    {
+      "id": "jwt_t",
+      "type": "text",
+      "x": 48,
+      "y": 127,
+      "width": 212,
+      "height": 96,
+      "text": "FastAPI REST + JWT Auth\nMulti-doc packet upload\nSOPs, vendor MSAs, runbooks\nTyped SSE event stream:\nretrieve -> synth -> verify -> out",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    },
+    {
+      "id": "mcp",
+      "type": "rectangle",
+      "x": 36,
+      "y": 262,
+      "width": 236,
+      "height": 95,
+      "strokeColor": "#DB2777",
+      "backgroundColor": "#FCE7F3",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 6001
+    },
+    {
+      "id": "mcp_t",
+      "type": "text",
+      "x": 48,
+      "y": 274,
+      "width": 212,
+      "height": 75,
+      "text": "MCP Document Server\nExact (doc_id, span_start/end)\nCross-doc clause search\n250/250 schema-validated calls",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    },
+    {
+      "id": "prv",
+      "type": "rectangle",
+      "x": 340,
+      "y": 115,
+      "width": 264,
+      "height": 116,
+      "strokeColor": "#4338CA",
+      "backgroundColor": "#E0E7FF",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 6002
+    },
+    {
+      "id": "prv_t",
+      "type": "text",
+      "x": 352,
+      "y": 127,
+      "width": 240,
+      "height": 96,
+      "text": "Unified Provider Layer\nAnthropic Direct + AWS Bedrock\nEphemeral prompt caching\n429/529 backoff & circuit break\n-66.5% cost ($0.062 -> $0.021)",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    },
+    {
+      "id": "dif",
+      "type": "rectangle",
+      "x": 340,
+      "y": 262,
+      "width": 264,
+      "height": 95,
+      "strokeColor": "#0891B2",
+      "backgroundColor": "#CFFAFE",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 6003
+    },
+    {
+      "id": "dif_t",
+      "type": "text",
+      "x": 352,
+      "y": 274,
+      "width": 240,
+      "height": 75,
+      "text": "Obligation & Conflict Diff\nExtracts structured obligations\nDetects cross-doc SLA/DPA diffs\n100% contradiction recall",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    },
+    {
+      "id": "ver",
+      "type": "rectangle",
+      "x": 674,
+      "y": 115,
+      "width": 266,
+      "height": 116,
+      "strokeColor": "#15803D",
+      "backgroundColor": "#DCFCE7",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 6004
+    },
+    {
+      "id": "ver_t",
+      "type": "text",
+      "x": 686,
+      "y": 127,
+      "width": 242,
+      "height": 96,
+      "text": "Span Verification Gate\nVerifies every claim against\nverbatim document byte offsets\nRejects ungrounded claims:\n13/13 hallucination probes blocked",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    },
+    {
+      "id": "db",
+      "type": "rectangle",
+      "x": 674,
+      "y": 262,
+      "width": 266,
+      "height": 95,
+      "strokeColor": "#B45309",
+      "backgroundColor": "#FEF3C7",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 6005
+    },
+    {
+      "id": "db_t",
+      "type": "text",
+      "x": 686,
+      "y": 274,
+      "width": 242,
+      "height": 75,
+      "text": "PostgreSQL / SQLite Audit\nPersisted audit trails & diffs\nReload-safe workflow state\nDocker Compose w/ Postgres 16",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    },
+    {
+      "id": "ui",
+      "type": "rectangle",
+      "x": 1010,
+      "y": 115,
+      "width": 252,
+      "height": 116,
+      "strokeColor": "#7C3AED",
+      "backgroundColor": "#EDE9FE",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 6006
+    },
+    {
+      "id": "ui_t",
+      "type": "text",
+      "x": 1022,
+      "y": 127,
+      "width": 228,
+      "height": 96,
+      "text": "Create UI Pro (Prism)\nLive SSE ChainOfThought UI\nAnthropic <-> Bedrock toggle\nSide-by-side Diff & Span Viewer\nCaching Benchmark Sparklines",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    },
+    {
+      "id": "ci",
+      "type": "rectangle",
+      "x": 1010,
+      "y": 262,
+      "width": 252,
+      "height": 95,
+      "strokeColor": "#18181B",
+      "backgroundColor": "#F4F4F5",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 6007
+    },
+    {
+      "id": "ci_t",
+      "type": "text",
+      "x": 1022,
+      "y": 274,
+      "width": 228,
+      "height": 75,
+      "text": "36 Pytest + AWS Deploy\n25 deterministic packet checks\nGitHub Actions CI + Docker\nS3 OAC + CloudFront + Lambda",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#FAF8FF"
+  }
+}

@@ -6,6 +6,13 @@ A standalone, production-grade agentic workflow studio that ingests multi-docume
 
 ---
 
+
+## System Architecture (Excalidraw)
+
+![Architecture Diagram](./docs/architecture.svg)
+
+> Editable Excalidraw source: [`docs/architecture.excalidraw`](./docs/architecture.excalidraw)
+
 ## Measured Benchmark Metrics (`benchmarks/results.json`)
 
 Executed across **25 realistic multi-document enterprise packets** (`16–40` equivalent pages each, avg `28` pages) via `python3 benchmarks/run_benchmark.py`:
