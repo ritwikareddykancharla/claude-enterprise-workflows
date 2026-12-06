@@ -176,13 +176,13 @@
 
     .problem-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
     .story-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; margin-top: 1.35rem; }
-    .subsys-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.9rem; margin-bottom: 1.35rem; }
+    .subsys-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; margin-bottom: 1.35rem; }
     .subsys-card {
       background: var(--bg-card); border: 2px solid var(--border); box-shadow: var(--shadow-sm);
       padding: 1rem; border-top: 4px solid var(--accent); display: flex; flex-direction: column; gap: 0.4rem;
     }
     .subsys-card h4 { font-size: 0.92rem; font-weight: 800; line-height: 1.3; color: var(--ink); }
-    .subsys-card p { font-size: 0.81rem; color: var(--ink-muted); line-height: 1.55; }
+    .subsys-card p { font-size: 0.9rem; color: var(--ink-muted); line-height: 1.55; }
 
     .callout-guide {
       background: var(--bg-subtle); border: 2px solid var(--border); border-left: 6px solid var(--accent);
@@ -275,7 +275,7 @@
     .stage-ms { font-family: "Martian Mono", monospace; font-size: 0.66rem; color: var(--accent); margin-top: 0.4rem; font-weight: 700; }
 
     /* Telemetry Strip */
-    .telemetry-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.75rem; margin-bottom: 1.2rem; }
+    .telemetry-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin-bottom: 1.2rem; }
     .tele-box { background: var(--bg-subtle); border: 2px solid var(--border); padding: 0.65rem 0.8rem; }
     .tele-label { font-family: "Martian Mono", monospace; font-size: 0.63rem; text-transform: uppercase; color: var(--ink-muted); font-weight: 700; }
     .tele-val { font-family: "Martian Mono", monospace; font-size: 0.84rem; font-weight: 700; color: var(--ink); margin-top: 0.15rem; word-break: break-word; }
@@ -309,7 +309,7 @@
     /* Charts & Tables */
     .chart-box { background: var(--bg-card); border: 2px solid var(--border); box-shadow: var(--shadow); padding: 1.1rem; margin-bottom: 1.25rem; }
     .table-wrap { overflow-x: auto; border: 2px solid var(--border); box-shadow: var(--shadow); background: var(--bg-card); }
-    table.tbl { width: 100%; border-collapse: collapse; font-size: 0.82rem; text-align: left; }
+    table.tbl { width: 100%; border-collapse: collapse; font-size: 0.88rem; line-height: 1.55; text-align: left; }
     table.tbl th { background: var(--bg-subtle); font-family: "Martian Mono", monospace; font-size: 0.67rem; text-transform: uppercase; padding: 0.68rem 0.78rem; border-bottom: 2px solid var(--border); color: var(--ink); }
     table.tbl td { padding: 0.65rem 0.78rem; border-bottom: 1.5px solid var(--border); color: var(--ink); }
     table.tbl tr:last-child td { border-bottom: none; }
@@ -375,12 +375,12 @@
     <!-- HERO -->
     <section class="hero">
       <div class="hero-top-row">
-        <span class="eyebrow">TECHNICAL DESIGN DOCUMENT · FULL-STACK CLAUDE · ANTHROPIC &amp; BEDROCK · POSTGRES CHECKPOINTS · K8S</span>
+        <span class="eyebrow">Architecture Dossier · Full-Stack Claude · Prompt Caching · PostgreSQL · Kubernetes</span>
         <span class="runtime-pill" id="runtime-pill"><span class="pulse-dot"></span>Live API Online</span>
       </div>
-      <h1 style="max-width:30ch;">Enterprise Claude Document-Audit Platform: Unified Prompt Caching, Resumable PostgreSQL SSE &amp; Verbatim Span Verification</h1>
+      <h1 style="max-width:28ch;">Enterprise Claude Document-Audit &amp; Workflow Platform</h1>
       <p class="hero-sub">
-        A production full-stack <strong>Python/FastAPI + React/TypeScript</strong> knowledge-workflow system ingesting 2–5 vendor PDFs per packet (<span class="mono" style="font-size:0.84rem;">pypdf</span>) to extract contractual obligations and detect cross-document SLA contradictions. Switches cleanly between native <strong>Anthropic API</strong> (<span class="mono" style="font-size:0.84rem;">cache_control: ephemeral</span>) and <strong>AWS Bedrock</strong> (<span class="mono" style="font-size:0.84rem;">cachePoint: default</span>) with <span class="mono" style="font-size:0.84rem;">tenacity</span> 429/529 backoff, checkpoints every SSE step in PostgreSQL <span class="mono" style="font-size:0.84rem;">JSONB</span> for $0.00 reload replay, and verifies every citation character-for-character in Python — achieving <strong>-28.08%</strong> total cost (<strong>-51.40%</strong> on cache-read turns), <strong>505/505</strong> verified citations, and <strong>84/84</strong> contradiction recall across 150 live Bedrock calls.
+        Ingests multi-PDF vendor contracts, addenda, and SOPs to extract obligations and detect cross-document SLA conflicts with Python-verified verbatim citations. Shares the document prefix across workflow steps via Anthropic and AWS Bedrock prompt caching, and checkpoints progress in PostgreSQL so browser reloads replay without re-billing Claude.
       </p>
       <div class="hero-caps" style="display:flex;flex-wrap:wrap;gap:0.4rem;margin:-0.35rem 0 1.25rem;"><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">FastAPI + React/TypeScript</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">Anthropic API / Bedrock adapter</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">Prompt caching</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">Resumable SSE + Postgres checkpoints</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">Verbatim citation verifier</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">tenacity 429/529 backoff</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">JWT · Docker · Kubernetes</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">38-test CI suite</span></div>
       <div class="hero-actions">
@@ -550,36 +550,36 @@
     <!-- §03 IMPLEMENTATION -->
     <section class="section" id="implementation">
       <div class="section-kicker">03 · Production Stack</div>
-      <h2>Five Core Engineering Subsystems &amp; Production Contracts</h2>
+      <h2>How the Five Subsystems Work Together</h2>
       <p class="section-intro">
-        Built with standard production tooling — FastAPI, Pydantic v2, <span class="mono">pypdf</span>, <span class="mono">boto3</span> Bedrock Converse, <span class="mono">tenacity</span>, <span class="mono">PyJWT</span>, PostgreSQL <span class="mono">JSONB</span> checkpoints, Docker Compose, Kubernetes, and a 38-test GitHub Actions Pytest suite.
+        Every production concern — PDF parsing, provider prompt caching, checkpointed streaming, citation verification, and Kubernetes packaging — lives in its own cleanly testable module.
       </p>
 
       <div class="subsys-grid">
         <div class="subsys-card" style="border-top-color:var(--accent);">
-          <span class="tag tag-accent">A · PDF Ingestion</span>
-          <h4>Multi-PDF Parser (<span class="mono">pypdf</span>)</h4>
-          <p><span class="mono">POST /api/jobs/upload</span> parses 2–5 uploaded PDFs via <span class="mono">pypdf.PdfReader</span> into normalized text with deterministic character offsets (<span class="mono">doc_id</span>, <span class="mono">page_count</span>, <span class="mono">char_count</span>).</p>
+          <span class="tag tag-accent">A · pdf_parser.py</span>
+          <h4>Multi-PDF Ingestion</h4>
+          <p>Accepts 2–5 uploaded PDFs per packet and extracts normalized text with deterministic character offsets so downstream citations map cleanly back to exact spans.</p>
         </div>
         <div class="subsys-card" style="border-top-color:var(--blue);">
-          <span class="tag tag-blue">B · Unified Adapter</span>
-          <h4>Anthropic + Bedrock + <span class="mono">tenacity</span></h4>
-          <p><span class="mono">PROVIDER=anthropic|bedrock</span> enables <span class="mono">cache_control: ephemeral</span> or Bedrock <span class="mono">cachePoint: default</span> with <span class="mono">wait_exponential_jitter</span> retry on <span class="mono">429/529</span> and <span class="mono">ThrottlingException</span>.</p>
+          <span class="tag tag-blue">B · providers.py</span>
+          <h4>Unified Claude Adapter</h4>
+          <p>Toggles between native Anthropic API and AWS Bedrock via environment config, enabling prompt caching on the shared document prefix with exponential backoff on rate limits.</p>
         </div>
         <div class="subsys-card" style="border-top-color:var(--warn);">
-          <span class="tag tag-warn">C · Resumable SSE</span>
-          <h4>PostgreSQL <span class="mono">job_checkpoints</span></h4>
-          <p>Persists <span class="mono">ingesting</span>, <span class="mono">extracting</span>, <span class="mono">verifying</span>, <span class="mono">complete</span> into <span class="mono">job_checkpoints(job_id, step_name, payload JSONB)</span>. Reconnecting to <span class="mono">GET /jobs/{id}/stream</span> replays saved steps at $0.00.</p>
+          <span class="tag tag-warn">C · db.py + SSE</span>
+          <h4>Resumable Postgres Checkpoints</h4>
+          <p>Saves every completed stage as JSONB in PostgreSQL. If a reviewer refreshes the browser mid-audit, the stream replays saved stages immediately at zero token cost.</p>
         </div>
         <div class="subsys-card" style="border-top-color:var(--pass);">
-          <span class="tag tag-pass">D · Citation Gate</span>
-          <h4>Verbatim Verifier (<span class="mono">verifier.py</span>)</h4>
-          <p>Enforces Pydantic <span class="mono">VerifiedCitation(doc_id, start_char, end_char, quote)</span> and verifies exact substring equality <span class="mono">doc_text[start_char:end_char] == quote</span> prior to DB persistence.</p>
+          <span class="tag tag-pass">D · verifier.py</span>
+          <h4>Verbatim Citation Gate</h4>
+          <p>Validates every extracted obligation and conflict in Python, confirming the exact quoted string appears at the reported character offsets before storing or rendering it.</p>
         </div>
         <div class="subsys-card" style="border-top-color:var(--fail);">
-          <span class="tag tag-fail">E · Prod Delivery</span>
-          <h4>PyJWT, Docker, K8s &amp; CI</h4>
-          <p><span class="mono">PyJWT</span> HS256 auth (<span class="mono">REQUIRE_AUTH=1</span> guard), <span class="mono">docker-compose.yml</span> (FastAPI + Postgres 16 + Nginx), <span class="mono">k8s/deployment.yaml</span>, and 25-packet GitHub Actions Pytest suite.</p>
+          <span class="tag tag-fail">E · auth.py + k8s/</span>
+          <h4>Auth, Containers &amp; CI</h4>
+          <p>Includes HS256 JWT authentication, Docker Compose for local Postgres + FastAPI, a Kubernetes deployment manifest with health probes, and a 38-test CI suite.</p>
         </div>
       </div>
 
