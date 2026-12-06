@@ -1,4 +1,4 @@
-name: CI — Tests, 25-Packet Benchmark & Frontend Build
+name: CI — 25-Packet Pytest Suite & Benchmark Artifact Verification
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 jobs:
-  backend-and-benchmark:
+  backend-and-25packet-suite:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,11 +21,11 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r requirements.txt
 
-      - name: Run 25-packet regression benchmark
-        run: python3 benchmarks/run_benchmark.py
+      - name: Verify committed live AWS Bedrock 25-packet benchmark artifacts
+        run: python3 benchmarks/run_benchmark.py --verify-only
 
-      - name: Run pytest suite (API, MCP, provider & 25 regression checks)
-        run: pytest
+      - name: Run full pytest suite (25-packet regression, pypdf, tenacity, PyJWT, SSE checkpoint replay)
+        run: pytest -v
 
   frontend-build:
     runs-on: ubuntu-latest
@@ -39,7 +39,7 @@ jobs:
           cache: "npm"
           cache-dependency-path: frontend/package-lock.json
 
-      - name: Install & build Create UI Pro frontend
+      - name: Install & build frontend bundle
         working-directory: frontend
         run: |
           npm ci

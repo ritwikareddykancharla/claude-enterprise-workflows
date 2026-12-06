@@ -1,10 +1,12 @@
-"""Multi-Document Enterprise Workflow Engine with 4 typed stages & strict verification.
+"""Multi-Document Enterprise Workflow Engine with Postgres Checkpoints, Resumable SSE & Strict Verifier.
 
-Stages:
-  1. retrieval    -> MCP packet indexing & normative clause span search
-  2. synthesis    -> Provider abstraction (Anthropic / Bedrock) + obligation & contradiction extraction
-  3. verification -> Strict per-claim verbatim span verification rejecting ungrounded claims
-  4. output       -> Final executive synthesis, cost attribution, and DB persistence
+Supports:
+1. Checkpointed Job Pipeline (`ingesting` -> `extracting` -> `verifying` -> `complete`)
+   persisted to `job_checkpoints(job_id, step_name, payload, created_at)` so browser reloads
+   or reconnects to `GET /jobs/{job_id}/stream` replay already-checkpointed steps directly
+   from the DB (`replayed: true`, zero Claude API calls).
+2. Classic 4-stage MCP Workflow (`retrieval` -> `synthesis` -> `verification` -> `output`)
+   for `/api/workflows/run` and `/api/workflows/stream`.
 """
 
 from __future__ import annotations
@@ -15,24 +17,30 @@ import json
 import time
 import uuid
 from datetime import datetime, timezone
-from typing import Any, AsyncIterator, Dict, List, Optional, Tuple
+from typing import Any, AsyncIterator, Dict, List, Optional
 
+from backend.app.config import active_provider_name
 from backend.app.db import DatabaseStore, db_store
 from backend.app.mcp_server import MCPDocumentServer
 from backend.app.models import (
     ContradictionItem,
     DocumentPacket,
     ExtractedObligation,
+    JobCheckpointRecord,
+    JobCreateRequest,
+    JobResponse,
     MCPToolCallRecord,
-    RejectedClaim,
-    SpanCitation,
+    ParsedDocument,
     TokenUsage,
-    VerificationReport,
     WorkflowRunRequest,
     WorkflowRunResult,
     WorkflowStageEvent,
 )
+from backend.app.pdf_parser import packet_to_parsed_documents, parsed_documents_to_packet
 from backend.app.providers import get_provider
+from backend.app.verifier import verify_workflow_claims
+
+JOB_STEP_ORDER = ("ingesting", "extracting", "verifying", "complete")
 
 DEFAULT_QUERY_TERMS = [
     "notify",
@@ -48,11 +56,10 @@ DEFAULT_QUERY_TERMS = [
 
 
 class MultiDocumentWorkflowEngine:
-    """Executes grounded multi-document enterprise analysis pipelines."""
+    """Executes grounded multi-document enterprise analysis pipelines with DB checkpoints."""
 
     def __init__(self, store: Optional[DatabaseStore] = None) -> None:
         self.store = store or db_store
-        # Ephemeral prefix cache storing pre-indexed clause hits & extracted obligations
         self._prefix_cache: Dict[str, Dict[str, Any]] = {}
 
     def _resolve_packet(self, request: WorkflowRunRequest) -> DocumentPacket:
@@ -76,6 +83,347 @@ class MultiDocumentWorkflowEngine:
             raise ValueError(f"Packet '{packet_id}' not found")
         return pkt
 
+    # ------------------------------------------------------------------
+    # Checkpointed Jobs (`POST /api/jobs`, `POST /api/jobs/upload`, `GET /jobs/{id}/stream`)
+    # ------------------------------------------------------------------
+    def create_job_from_request(
+        self,
+        request: JobCreateRequest,
+        *,
+        actor: str = "analyst@deloitte-studio.ai",
+    ) -> JobResponse:
+        provider_name = (request.provider or active_provider_name()).lower()
+        provider = get_provider(provider_name, request.model)
+        job_id = f"job-{uuid.uuid4().hex[:10]}"
+
+        if request.documents:
+            docs = request.documents
+            packet_id = request.packet_id or f"pkt-{job_id}"
+            title = request.title or f"Multi-Document Audit ({len(docs)} documents)"
+            pkt = parsed_documents_to_packet(packet_id, title, docs)
+            self.store.save_packet(pkt)
+        else:
+            packet_id = request.packet_id or "pkt-finops-msa-01"
+            pkt = self.store.get_packet(packet_id)
+            if pkt is None:
+                raise ValueError(f"Packet '{packet_id}' not found")
+            docs = packet_to_parsed_documents(pkt)
+            title = request.title or pkt.title
+
+        job = self.store.create_job(
+            job_id=job_id,
+            packet_id=packet_id,
+            title=title,
+            provider=provider.provider_name,
+            model=provider.model,
+            enable_prompt_caching=request.enable_prompt_caching,
+            inject_ungrounded_probe=request.inject_ungrounded_probe,
+            documents=docs,
+            created_by=actor,
+            status="queued",
+        )
+        return self._to_job_response(job)
+
+    def create_job_from_parsed_pdfs(
+        self,
+        docs: List[ParsedDocument],
+        *,
+        title: Optional[str] = None,
+        provider_name: Optional[str] = None,
+        model: Optional[str] = None,
+        enable_prompt_caching: bool = True,
+        actor: str = "analyst@deloitte-studio.ai",
+    ) -> JobResponse:
+        resolved_provider = (provider_name or active_provider_name()).lower()
+        provider = get_provider(resolved_provider, model)
+        job_id = f"job-{uuid.uuid4().hex[:10]}"
+        packet_id = f"pkt-pdf-{job_id}"
+        job_title = title or f"Uploaded PDF Packet ({len(docs)} PDFs)"
+
+        pkt = parsed_documents_to_packet(packet_id, job_title, docs)
+        self.store.save_packet(pkt)
+
+        job = self.store.create_job(
+            job_id=job_id,
+            packet_id=packet_id,
+            title=job_title,
+            provider=provider.provider_name,
+            model=provider.model,
+            enable_prompt_caching=enable_prompt_caching,
+            inject_ungrounded_probe=False,
+            documents=docs,
+            created_by=actor,
+            status="ingesting",
+        )
+        # Persist the `ingesting` checkpoint immediately after pypdf parsing
+        self.store.save_checkpoint(
+            job_id,
+            "ingesting",
+            {
+                "step": "ingesting",
+                "status": "completed",
+                "packet_id": packet_id,
+                "document_count": len(docs),
+                "total_pages": sum(d.page_count for d in docs),
+                "total_chars": sum(d.char_count for d in docs),
+                "documents": [
+                    {
+                        "doc_id": d.doc_id,
+                        "filename": d.filename,
+                        "title": d.title,
+                        "doc_type": d.doc_type,
+                        "page_count": d.page_count,
+                        "char_count": d.char_count,
+                    }
+                    for d in docs
+                ],
+                "summary": f"Parsed {len(docs)} PDFs ({sum(d.page_count for d in docs)} pages, {sum(d.char_count for d in docs):,} chars) with deterministic character offsets.",
+            },
+        )
+        return self._to_job_response(job)
+
+    def get_job_response(self, job_id: str) -> Optional[JobResponse]:
+        job = self.store.get_job(job_id)
+        if not job:
+            return None
+        return self._to_job_response(job)
+
+    def _to_job_response(self, job: Dict[str, Any]) -> JobResponse:
+        checkpoints_map = self.store.get_checkpoints(job["job_id"])
+        ordered_cps: List[JobCheckpointRecord] = [
+            checkpoints_map[step] for step in JOB_STEP_ORDER if step in checkpoints_map
+        ]
+        return JobResponse(
+            job_id=job["job_id"],
+            packet_id=job["packet_id"],
+            title=job["title"],
+            provider=job["provider"],
+            model=job["model"],
+            enable_prompt_caching=job["enable_prompt_caching"],
+            status=job["status"],
+            document_count=len(job["documents"]),
+            documents=job["documents"],
+            checkpoints=ordered_cps,
+            stream_url=f"/jobs/{job['job_id']}/stream",
+            api_stream_url=f"/api/jobs/{job['job_id']}/stream",
+            created_by=job["created_by"],
+            created_at=job["created_at"],
+        )
+
+    def _execute_job_step(
+        self,
+        job: Dict[str, Any],
+        step_name: str,
+        checkpoints: Dict[str, JobCheckpointRecord],
+    ) -> Dict[str, Any]:
+        """Execute a single uncompleted step for a job and return its checkpoint payload."""
+        t0 = time.perf_counter()
+        docs: List[ParsedDocument] = job["documents"]
+        pkt = parsed_documents_to_packet(job["packet_id"], job["title"], docs)
+        mcp = MCPDocumentServer()
+        mcp.register_packet(pkt)
+
+        if step_name == "ingesting":
+            payload = {
+                "step": "ingesting",
+                "status": "completed",
+                "packet_id": pkt.packet_id,
+                "document_count": len(docs),
+                "total_pages": sum(d.page_count for d in docs),
+                "total_chars": sum(d.char_count for d in docs),
+                "documents": [
+                    {
+                        "doc_id": d.doc_id,
+                        "filename": d.filename,
+                        "title": d.title,
+                        "doc_type": d.doc_type,
+                        "page_count": d.page_count,
+                        "char_count": d.char_count,
+                    }
+                    for d in docs
+                ],
+                "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                "claude_calls": 0,
+                "summary": f"Ingested {len(docs)} documents ({sum(d.page_count for d in docs)} pages, {sum(d.char_count for d in docs):,} chars) with deterministic char offsets.",
+            }
+            return payload
+
+        if step_name == "extracting":
+            ext_res = mcp.call_tool("mcp_extract_obligations", {"packet_id": pkt.packet_id})
+            raw_obligations = list(ext_res.get("result", {}).get("obligations", []))
+            con_res = mcp.call_tool(
+                "mcp_detect_contradictions",
+                {"packet_id": pkt.packet_id, "obligations": raw_obligations},
+            )
+            raw_contradictions = list(con_res.get("result", {}).get("contradictions", []))
+
+            if job.get("inject_ungrounded_probe") and docs:
+                first_doc = docs[0]
+                raw_obligations.append(
+                    {
+                        "obligation_id": "OBL-HALLUCINATED-999",
+                        "topic": "Fabricated Penalty Waiver Clause",
+                        "owner": "Unknown",
+                        "requirement": "Vendor waives 100% of annual fees upon any 5-minute maintenance window.",
+                        "metric_key": "fabricated_waiver",
+                        "metric_value": "100% fee waiver",
+                        "severity": "high",
+                        "citation": {
+                            "doc_id": first_doc.doc_id,
+                            "doc_title": first_doc.title,
+                            "span_start": 0,
+                            "span_end": min(45, len(first_doc.text)),
+                            "quote": "Vendor waives 100% of annual fees upon any 5-minute maintenance window.",
+                        },
+                        "verified": False,
+                    }
+                )
+
+            corpus_text = "\n\n".join(f"[{d.doc_id}] {d.title}\n{d.text}" for d in docs)
+            provider = get_provider(job["provider"], job["model"])
+            synth = provider.synthesize_packet_brief(
+                packet_id=pkt.packet_id,
+                packet_title=pkt.title,
+                corpus_text=corpus_text,
+                obligations=raw_obligations,
+                contradictions=raw_contradictions,
+                enable_prompt_caching=job["enable_prompt_caching"],
+                simulated_corpus_pages=pkt.total_pages,
+            )
+
+            return {
+                "step": "extracting",
+                "status": "completed",
+                "provider": synth.provider,
+                "model": synth.model,
+                "execution_mode": synth.execution_mode,
+                "prompt_caching_enabled": job["enable_prompt_caching"],
+                "cache_hit": synth.cache_hit,
+                "cache_control_header": synth.cache_control_header,
+                "raw_obligations": [
+                    {k: v for k, v in o.items() if not k.startswith("_")}
+                    for o in raw_obligations
+                ],
+                "raw_contradictions": raw_contradictions,
+                "executive_summary": synth.executive_summary,
+                "token_usage": {
+                    "input_tokens": synth.input_tokens,
+                    "output_tokens": synth.output_tokens,
+                    "cache_creation_input_tokens": synth.cache_creation_input_tokens,
+                    "cache_read_input_tokens": synth.cache_read_input_tokens,
+                    "estimated_cost_usd": synth.estimated_cost_usd,
+                },
+                "claude_calls": 1,
+                "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                "summary": (
+                    f"Extracted {len(raw_obligations)} candidate obligations & "
+                    f"{len(raw_contradictions)} cross-document contradictions via {synth.provider} ({synth.model})."
+                ),
+            }
+
+        if step_name == "verifying":
+            extract_payload = checkpoints["extracting"].payload
+            raw_obs = extract_payload.get("raw_obligations", [])
+            raw_cons = extract_payload.get("raw_contradictions", [])
+            verified_obs, verified_cons, report = verify_workflow_claims(
+                docs, raw_obs, raw_cons, align_offsets=True
+            )
+            return {
+                "step": "verifying",
+                "status": "completed",
+                "obligations": [o.model_dump() for o in verified_obs],
+                "contradictions": [c.model_dump() for c in verified_cons],
+                "verification": report.model_dump(),
+                "claude_calls": 0,
+                "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                "summary": (
+                    f"Verified {report.verified_claims}/{report.total_claims_checked} claims verbatim "
+                    f"against exact (doc_id, start_char, end_char) slices; rejected {report.rejected_ungrounded_claims}."
+                ),
+            }
+
+        # step_name == "complete"
+        extract_payload = checkpoints["extracting"].payload
+        verify_payload = checkpoints["verifying"].payload
+        return {
+            "step": "complete",
+            "status": "completed",
+            "job_id": job["job_id"],
+            "packet_id": job["packet_id"],
+            "title": job["title"],
+            "provider": extract_payload.get("provider", job["provider"]),
+            "model": extract_payload.get("model", job["model"]),
+            "execution_mode": extract_payload.get("execution_mode", "deterministic_grounded"),
+            "prompt_caching_enabled": job["enable_prompt_caching"],
+            "cache_hit": extract_payload.get("cache_hit", False),
+            "cache_control_header": extract_payload.get("cache_control_header", "disabled"),
+            "executive_summary": extract_payload.get("executive_summary", ""),
+            "token_usage": extract_payload.get("token_usage", {}),
+            "obligations": verify_payload.get("obligations", []),
+            "contradictions": verify_payload.get("contradictions", []),
+            "verification": verify_payload.get("verification", {}),
+            "documents": [d.model_dump() for d in docs],
+            "claude_calls": 0,
+            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+            "summary": (
+                f"Job {job['job_id']} complete and checkpointed to DB "
+                f"({len(verify_payload.get('obligations', []))} verified obligations, "
+                f"{len(verify_payload.get('contradictions', []))} conflicts)."
+            ),
+        }
+
+    async def stream_job_events(
+        self,
+        job_id: str,
+        *,
+        step_delay_s: float = 0.05,
+    ) -> AsyncIterator[str]:
+        """Stream typed SSE `event: step` frames, replaying persisted `job_checkpoints` with zero Claude calls."""
+        job = self.store.get_job(job_id)
+        if job is None:
+            raise ValueError(f"Job '{job_id}' not found")
+
+        checkpoints = self.store.get_checkpoints(job_id)
+
+        for step_name in JOB_STEP_ORDER:
+            if step_name in checkpoints:
+                cp = checkpoints[step_name]
+                event_payload = {
+                    **cp.payload,
+                    "job_id": job_id,
+                    "step": step_name,
+                    "replayed": True,
+                    "checkpointed_at": cp.created_at,
+                    "claude_calls": 0,
+                    "billed_cost_usd": 0.0,
+                }
+            else:
+                self.store.update_job_status(job_id, step_name)
+                payload = self._execute_job_step(job, step_name, checkpoints)
+                cp = self.store.save_checkpoint(job_id, step_name, payload)
+                checkpoints[step_name] = cp
+                event_payload = {
+                    **payload,
+                    "job_id": job_id,
+                    "step": step_name,
+                    "replayed": False,
+                    "checkpointed_at": cp.created_at,
+                    "billed_cost_usd": float(
+                        payload.get("token_usage", {}).get("estimated_cost_usd", 0.0)
+                    )
+                    if step_name == "extracting"
+                    else 0.0,
+                }
+                if step_name == "complete":
+                    self.store.update_job_status(job_id, "complete")
+
+            yield f"event: step\ndata: {json.dumps(event_payload)}\n\n"
+            if step_delay_s > 0:
+                await asyncio.sleep(step_delay_s)
+
+    # ------------------------------------------------------------------
+    # Synchronous 4-stage MCP Workflow Engine (`/api/workflows/run`)
+    # ------------------------------------------------------------------
     def run_workflow(
         self,
         request: WorkflowRunRequest,
@@ -103,12 +451,9 @@ class MultiDocumentWorkflowEngine:
             else None
         )
 
-        # ------------------------------------------------------------------
         # Stage 1: RETRIEVAL
-        # ------------------------------------------------------------------
         s1_t0 = time.perf_counter()
         s1_tools: List[MCPToolCallRecord] = []
-
         list_args = {"packet_id": packet.packet_id}
         if cache_entry is not None:
             hit_count = cache_entry["hit_count"]
@@ -118,9 +463,7 @@ class MultiDocumentWorkflowEngine:
                     tool_name="mcp_list_packet_documents",
                     stage="retrieval",
                     arguments=list_args,
-                    result_summary=(
-                        f"[CACHE HIT] Reused indexed corpus ({len(packet.documents)} docs, {packet.total_pages} pages)"
-                    ),
+                    result_summary=f"[CACHE HIT] Reused indexed corpus ({len(packet.documents)} docs, {packet.total_pages} pages)",
                     duration_ms=0.02,
                     schema_valid=True,
                 )
@@ -133,9 +476,7 @@ class MultiDocumentWorkflowEngine:
                     tool_name="mcp_list_packet_documents",
                     stage="retrieval",
                     arguments=list_args,
-                    result_summary=(
-                        f"Indexed {len(packet.documents)} documents ({packet.total_pages} pages)"
-                    ),
+                    result_summary=f"Indexed {len(packet.documents)} documents ({packet.total_pages} pages)",
                     duration_ms=list_res["duration_ms"],
                     schema_valid=list_res["schema_valid"],
                 )
@@ -171,12 +512,9 @@ class MultiDocumentWorkflowEngine:
             )
         )
 
-        # ------------------------------------------------------------------
         # Stage 2: SYNTHESIS
-        # ------------------------------------------------------------------
         s2_t0 = time.perf_counter()
         s2_tools: List[MCPToolCallRecord] = []
-
         ext_args = {"packet_id": packet.packet_id}
         if cache_entry is not None:
             raw_obligations = [dict(o) for o in cache_entry["raw_obligations"]]
@@ -228,7 +566,6 @@ class MultiDocumentWorkflowEngine:
             )
         )
 
-        # Optional ungrounded hallucination probe (for benchmark / strict verification testing)
         if request.inject_ungrounded_probe:
             first_doc = packet.documents[0]
             raw_obligations.append(
@@ -261,7 +598,6 @@ class MultiDocumentWorkflowEngine:
             enable_prompt_caching=request.enable_prompt_caching,
             simulated_corpus_pages=packet.total_pages,
         )
-
         all_tool_calls.extend(s2_tools)
         stages.append(
             WorkflowStageEvent(
@@ -282,27 +618,31 @@ class MultiDocumentWorkflowEngine:
             )
         )
 
-        # ------------------------------------------------------------------
-        # Stage 3: VERIFICATION (strict span grounding; rejects ungrounded claims)
-        # ------------------------------------------------------------------
+        # Stage 3: VERIFICATION via Verbatim Citation Verifier + MCP audit records
         s3_t0 = time.perf_counter()
         s3_tools: List[MCPToolCallRecord] = []
-        verified_obligations: List[ExtractedObligation] = []
-        verified_contradictions: List[ContradictionItem] = []
-        rejected: List[RejectedClaim] = []
+        docs_by_id = {d.doc_id: d.content for d in packet.documents}
+        doc_titles = {d.doc_id: d.title for d in packet.documents}
+        verified_obligations, verified_contradictions, verification_report = verify_workflow_claims(
+            docs_by_id,
+            raw_obligations,
+            raw_contradictions,
+            doc_titles=doc_titles,
+            align_offsets=False,
+        )
 
-        total_checked = 0
         for ob_dict in raw_obligations:
-            total_checked += 1
             cit = ob_dict["citation"]
-            v_args = {
-                "packet_id": packet.packet_id,
-                "doc_id": cit["doc_id"],
-                "span_start": int(cit["span_start"]),
-                "span_end": int(cit["span_end"]),
-                "quote": cit["quote"],
-            }
-            v_res = mcp.call_tool("mcp_verify_span_citation", v_args)
+            v_res = mcp.call_tool(
+                "mcp_verify_span_citation",
+                {
+                    "packet_id": packet.packet_id,
+                    "doc_id": cit["doc_id"],
+                    "span_start": int(cit["span_start"]),
+                    "span_end": int(cit["span_end"]),
+                    "quote": cit["quote"],
+                },
+            )
             is_verified = bool(v_res.get("ok") and v_res.get("result", {}).get("verified"))
             s3_tools.append(
                 MCPToolCallRecord(
@@ -321,78 +661,6 @@ class MultiDocumentWorkflowEngine:
                     schema_valid=v_res["schema_valid"],
                 )
             )
-            if is_verified:
-                clean_ob = {
-                    k: v for k, v in ob_dict.items() if not k.startswith("_")
-                }
-                clean_ob["verified"] = True
-                verified_obligations.append(ExtractedObligation(**clean_ob))
-            else:
-                rejected.append(
-                    RejectedClaim(
-                        claim_id=ob_dict["obligation_id"],
-                        claim_type="obligation",
-                        reason=v_res.get("result", {}).get("reason", "Ungrounded citation"),
-                        raw_excerpt=cit.get("quote", "")[:140],
-                    )
-                )
-
-        for con_dict in raw_contradictions:
-            total_checked += 1
-            cit_a = con_dict["citation_a"]
-            cit_b = con_dict["citation_b"]
-            va = mcp.call_tool(
-                "mcp_verify_span_citation",
-                {
-                    "packet_id": packet.packet_id,
-                    "doc_id": cit_a["doc_id"],
-                    "span_start": int(cit_a["span_start"]),
-                    "span_end": int(cit_a["span_end"]),
-                    "quote": cit_a["quote"],
-                },
-            )
-            vb = mcp.call_tool(
-                "mcp_verify_span_citation",
-                {
-                    "packet_id": packet.packet_id,
-                    "doc_id": cit_b["doc_id"],
-                    "span_start": int(cit_b["span_start"]),
-                    "span_end": int(cit_b["span_end"]),
-                    "quote": cit_b["quote"],
-                },
-            )
-            both_ok = bool(
-                va.get("ok")
-                and va.get("result", {}).get("verified")
-                and vb.get("ok")
-                and vb.get("result", {}).get("verified")
-            )
-            if both_ok:
-                con_dict["verified"] = True
-                verified_contradictions.append(ContradictionItem(**con_dict))
-            else:
-                rejected.append(
-                    RejectedClaim(
-                        claim_id=con_dict["contradiction_id"],
-                        claim_type="contradiction",
-                        reason="One or both contradiction span citations failed verbatim verification",
-                        raw_excerpt=con_dict.get("summary", "")[:140],
-                    )
-                )
-
-        verified_count = len(verified_obligations) + len(verified_contradictions)
-        # Accuracy of emitted claims after strict verification gate
-        citation_accuracy_pct = (
-            100.0 if verified_count > 0 else 0.0
-        )
-        verification_report = VerificationReport(
-            total_claims_checked=total_checked,
-            verified_claims=verified_count,
-            rejected_ungrounded_claims=len(rejected),
-            citation_accuracy_pct=citation_accuracy_pct,
-            strict_verification_passed=(verified_count > 0),
-            rejected_details=rejected,
-        )
 
         all_tool_calls.extend(s3_tools)
         stages.append(
@@ -401,25 +669,22 @@ class MultiDocumentWorkflowEngine:
                 status="completed",
                 elapsed_ms=round((time.perf_counter() - s3_t0) * 1000, 3),
                 summary=(
-                    f"Verified {verified_count}/{total_checked} claims with exact span offsets; "
-                    f"rejected {len(rejected)} ungrounded claim(s)."
+                    f"Verified {verification_report.verified_claims}/{verification_report.total_claims_checked} claims with exact span offsets; "
+                    f"rejected {verification_report.rejected_ungrounded_claims} ungrounded claim(s)."
                 ),
                 tool_calls=s3_tools,
                 metrics={
-                    "verified_claims": verified_count,
-                    "rejected_ungrounded": len(rejected),
-                    "citation_accuracy_pct": citation_accuracy_pct,
+                    "verified_claims": verification_report.verified_claims,
+                    "rejected_ungrounded": verification_report.rejected_ungrounded_claims,
+                    "citation_accuracy_pct": verification_report.citation_accuracy_pct,
                 },
             )
         )
 
-        # ------------------------------------------------------------------
         # Stage 4: OUTPUT & PERSISTENCE
-        # ------------------------------------------------------------------
         s4_t0 = time.perf_counter()
         total_latency_ms = round((time.perf_counter() - t_start) * 1000, 3)
         created_at = datetime.now(timezone.utc).isoformat()
-
         stages.append(
             WorkflowStageEvent(
                 stage="output",
@@ -465,7 +730,6 @@ class MultiDocumentWorkflowEngine:
             created_by=actor,
             created_at=created_at,
         )
-
         if persist:
             self.store.save_run(result)
         return result
@@ -477,7 +741,6 @@ class MultiDocumentWorkflowEngine:
         actor: str = "analyst@deloitte-studio.ai",
         step_delay_s: float = 0.08,
     ) -> AsyncIterator[str]:
-        """Yield typed SSE frames (`event: stage`, `event: complete`) for live frontend streaming."""
         result = self.run_workflow(request, actor=actor, persist=True)
         for stage_event in result.stages:
             payload = {
@@ -492,7 +755,6 @@ class MultiDocumentWorkflowEngine:
             yield f"event: stage\ndata: {json.dumps(payload)}\n\n"
             if step_delay_s > 0:
                 await asyncio.sleep(step_delay_s)
-
         yield f"event: complete\ndata: {result.model_dump_json()}\n\n"
 
 

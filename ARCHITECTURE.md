@@ -1,120 +1,121 @@
 # Architecture — Claude Enterprise Knowledge & Workflow Studio
 
-This document details the full-stack architecture, 4-stage typed SSE workflow pipeline, Model Context Protocol (MCP) JSON-RPC 2.0 tool server, dual-provider LLM abstraction (**Anthropic Direct API** + **AWS Bedrock**), and AWS CloudFront/Lambda deployment topology.
+This document describes the production full-stack architecture for **Claude Enterprise Knowledge & Workflow Studio**: multi-PDF ingestion (`pypdf`), a unified Claude provider adapter (`PROVIDER=anthropic|bedrock`) with native prompt caching and `tenacity` backoff, resumable Server-Sent Events (SSE) backed by PostgreSQL `job_checkpoints`, deterministic verbatim citation verification (`VerifiedCitation`), PyJWT authentication, and containerized / serverless deployment (Docker Compose, Kubernetes `k8s/deployment.yaml`, and AWS CloudFront + Lambda).
 
 ## 1. End-to-End System Topology
 
 ```mermaid
 flowchart LR
-    subgraph Client["Create UI Pro Frontend (React 19 · Prism Theme)"]
-        UI["Workflow Studio / Registry / Benchmarks / MCP Inspector"]
-        JWT["HS256 JWT Session"]
-        SSE["Typed EventSource / SSE Consumer"]
+    subgraph Client["Web Studio & API Clients"]
+        UI["Editorial Violet Ink Workbench (Multi-PDF Upload + SSE + Citation Highlights)"]
+        JWT["PyJWT HS256 Bearer Session"]
+        SSE["Resumable EventSource (/jobs/{job_id}/stream)"]
     end
 
-    subgraph Edge["AWS Edge / Local Dev"]
-        CF["CloudFront Distribution (OAC)"]
-        S3["Private S3 Bucket (frontend/dist)"]
+    subgraph Edge["AWS Edge / Ingress"]
+        CF["Amazon CloudFront Distribution (OAC)"]
+        S3["Private S3 Bucket (web/index.html)"]
+        K8S["Kubernetes Deployment + Service (k8s/deployment.yaml)"]
     end
 
-    subgraph API["Backend API Layer"]
-        FastAPI["FastAPI App (backend/app/main.py)"]
+    subgraph API["FastAPI & Serverless API Tier"]
+        FastAPI["FastAPI Backend (backend/app/main.py)"]
+        PDF["Multi-PDF Parser (pypdf.PdfReader)"]
         Lambda["AWS Lambda Function URL (backend/lambda_handler.py)"]
     end
 
-    subgraph Core["Agentic Workflow & MCP Engine"]
-        Engine["MultiDocumentWorkflowEngine (4 Typed Stages)"]
-        MCP["MCP JSON-RPC 2.0 Server (5 Strict Schema Tools)"]
-        Router["Unified LLMProvider Abstraction + Circuit Breaker"]
+    subgraph Core["Orchestration, MCP & Verification"]
+        Engine["MultiDocumentWorkflowEngine (ingesting -> extracting -> verifying -> complete)"]
+        Verifier["Verbatim Citation Verifier (backend/app/verifier.py)"]
+        MCP["MCP JSON-RPC 2.0 Tool Server (5 Strict Schema Tools)"]
+        Adapter["Unified Claude Adapter (PROVIDER=anthropic|bedrock + tenacity)"]
     end
 
-    subgraph Providers["Foundation Model Providers"]
-        Anth["Anthropic Direct API (claude-sonnet-4-5 / claude-haiku-4-5)"]
-        Bed["AWS Bedrock Converse (claude-3-5-sonnet-v2 / nova-lite-v1)"]
+    subgraph Providers["Anthropic Claude Models"]
+        Anth["Anthropic Direct Messages API (cache_control: ephemeral)"]
+        Bed["AWS Bedrock Converse (us.anthropic.claude-haiku-4-5-20251001-v1:0 / claude-sonnet-4-6, cachePoint: default)"]
     end
 
-    subgraph Storage["Persistence & Audit"]
-        DB["PostgreSQL 16 (Docker) / SQLite (Local)"]
+    subgraph Storage["Durable Persistence"]
+        PG["PostgreSQL 16 (jobs, job_checkpoints JSONB, packets, workflow_runs, audit_events)"]
     end
 
     UI --> CF
     CF -->|"/"| S3
     CF -->|"/api/*"| Lambda
-    UI -. "Local Dev / Docker" .-> FastAPI
-    FastAPI --> Engine
+    UI -. "Docker / K8s" .-> K8S --> FastAPI
+    FastAPI --> PDF --> Engine
     Lambda --> Engine
     Engine --> MCP
-    Engine --> Router
-    Router -->|"cache_control: ephemeral"| Anth
-    Router -->|"cachePoint: default"| Bed
-    Engine --> DB
+    Engine --> Adapter
+    Engine --> Verifier
+    Adapter -->|"cache_control: ephemeral + tenacity"| Anth
+    Adapter -->|"cachePoint: default + tenacity"| Bed
+    Engine --> PG
 ```
 
-## 2. Four-Stage Typed SSE Pipeline & Strict Verification Gate
+## 2. Resumable Checkpointed SSE Pipeline (`GET /jobs/{job_id}/stream`)
 
-Every enterprise packet (SOPs, Vendor MSAs, DPAs, Operational Runbooks) executes through four deterministic, observable stages streamed over Server-Sent Events (`POST /api/workflows/stream`):
+Every multi-PDF or enterprise packet job executes four checkpointed stages (`ingesting` → `extracting` → `verifying` → `complete`). Each completed step is persisted to `job_checkpoints(job_id TEXT, step_name TEXT, payload JSONB, created_at TIMESTAMP, PRIMARY KEY(job_id, step_name))`. Reconnecting or refreshing the browser replays already-checkpointed steps directly from PostgreSQL (`replayed: true`, `claude_calls: 0`, `$0.00` re-billing) before continuing any remaining uncompleted steps.
 
 ```mermaid
 sequenceDiagram
-    participant Client as React Workflow Studio
-    participant API as FastAPI SSE (/api/workflows/stream)
-    participant MCP as MCP Document Server (JSON-RPC 2.0)
-    participant LLM as Provider Router (Anthropic / Bedrock)
-    participant DB as SQLite / PostgreSQL Store
+    participant Client as Browser / Client
+    participant API as FastAPI (/api/jobs/upload & /jobs/{id}/stream)
+    participant PDF as pypdf.PdfReader
+    participant Adapter as Claude Adapter (Anthropic / Bedrock + tenacity)
+    participant Verifier as Verbatim Verifier (verifier.py)
+    participant PG as PostgreSQL (job_checkpoints)
 
-    Client->>API: POST /api/workflows/stream (JWT, packet_id, provider, caching)
-    rect rgb(124, 58, 237, 0.08)
-        Note over API,MCP: Stage 1: RETRIEVAL
-        API->>MCP: mcp_list_packet_documents & mcp_search_packet_clauses
-        MCP-->>API: Indexed corpus & candidate clause spans (or SHA-256 prefix cache hit)
-        API-->>Client: event: stage { stage: "retrieval", tool_calls, elapsed_ms }
-    end
+    Client->>API: POST /api/jobs/upload (2-5 PDFs, Bearer JWT)
+    API->>PDF: Extract normalized text + deterministic char offsets
+    API->>PG: INSERT jobs + INSERT job_checkpoints(step='ingesting')
+    API-->>Client: 201 Created { job_id, stream_url: "/jobs/{id}/stream" }
 
-    rect rgb(236, 72, 153, 0.08)
-        Note over API,LLM: Stage 2: SYNTHESIS
-        API->>MCP: mcp_extract_obligations & mcp_detect_contradictions
-        MCP-->>API: Candidate obligations + dual-span conflicts
-        API->>LLM: Synthesize brief (cache_control: ephemeral / cachePoint: default)
-        LLM-->>API: Executive synthesis + token/cost telemetry
-        API-->>Client: event: stage { stage: "synthesis", cache_hit, model }
-    end
+    Client->>API: GET /jobs/{id}/stream (SSE)
+    API->>PG: SELECT * FROM job_checkpoints WHERE job_id = ?
+    API-->>Client: event: step { step: "ingesting", replayed: true, claude_calls: 0 }
 
-    rect rgb(6, 182, 212, 0.08)
-        Note over API,MCP: Stage 3: VERIFICATION (Zero-Hallucination Gate)
-        loop For every obligation & contradiction span
-            API->>MCP: mcp_verify_span_citation(doc_id, span_start, span_end, quote)
-            MCP-->>API: verified=true iff quote == doc.content[span_start:span_end]
-        end
-        Note over API: Reject & log any ungrounded / fabricated claim before persistence
-        API-->>Client: event: stage { stage: "verification", rejected_ungrounded }
-    end
+    API->>Adapter: Converse/Messages (shared packet + cachePoint/cache_control)
+    Adapter-->>API: Structured tool JSON + real usage/cacheRead tokens
+    API->>PG: INSERT job_checkpoints(step='extracting', payload JSONB)
+    API-->>Client: event: step { step: "extracting", replayed: false }
 
-    rect rgb(16, 185, 129, 0.08)
-        Note over API,DB: Stage 4: OUTPUT & PERSISTENCE
-        API->>DB: Persist verified WorkflowRunResult + audit_events row
-        API-->>Client: event: stage { stage: "output", run_id }
-        API-->>Client: event: complete { full WorkflowRunResult JSON }
-    end
+    API->>Verifier: Assert doc_text[start_char:end_char] == quote for every claim
+    Verifier-->>API: Verified obligations/contradictions + rejected ungrounded claims
+    API->>PG: INSERT job_checkpoints(step='verifying', payload JSONB)
+    API-->>Client: event: step { step: "verifying", replayed: false }
+
+    API->>PG: INSERT job_checkpoints(step='complete', payload JSONB)
+    API-->>Client: event: step { step: "complete", replayed: false }
+
+    Note over Client,PG: Browser Refresh / Reconnect -> Zero Claude API Calls
+    Client->>API: GET /jobs/{id}/stream (reconnect)
+    API->>PG: SELECT * FROM job_checkpoints WHERE job_id = ?
+    API-->>Client: Replays all 4 steps with replayed: true, claude_calls: 0
 ```
 
-## 3. Dual-Provider Abstraction, Prompt Caching & Resilience
+## 3. Unified Claude Adapter (`PROVIDER=anthropic|bedrock`) & Prompt Caching
 
-`backend/app/providers.py` defines a single `LLMProvider` contract implemented by both `AnthropicProvider` and `BedrockProvider`:
+`backend/app/providers.py` wraps both providers behind one `LLMProvider` contract:
 
-| Capability | Anthropic Direct API | AWS Bedrock Converse |
+| Capability | Anthropic Direct API (`PROVIDER=anthropic`) | AWS Bedrock Converse (`PROVIDER=bedrock`) |
 | --- | --- | --- |
-| **Primary / Fast Models** | `claude-sonnet-4-5`, `claude-haiku-4-5` | `anthropic.claude-3-5-sonnet-20241022-v2:0`, `us.amazon.nova-lite-v1:0` |
-| **Tool Schema Mapping** | Canonical MCP JSON Schema -> `input_schema` | Canonical MCP JSON Schema -> `toolSpec.inputSchema.json` |
-| **Prompt Caching Protocol** | `anthropic-beta: prompt-caching-2024-07-31` + `cache_control: {"type": "ephemeral"}` | Bedrock Converse `cachePoint: {"type": "default"}` |
-| **Prefix Warm Tracking** | SHA-256 `(provider, model, packet_id, corpus)` with 300s ephemeral TTL | Identical SHA-256 warm-prefix tracking + Stage 1/2 indexed span reuse |
-| **Throttling & Fault Tolerance** | Exponential backoff + jitter on HTTP `429`/`529` + 3-state Circuit Breaker (`closed -> open -> half_open`) | Exponential backoff + jitter on `ThrottlingException`/`ServiceUnavailableException` + identical Circuit Breaker |
+| **Verified Active Claude Models** | `claude-haiku-4-5-20251001`, `claude-sonnet-4-6` | `us.anthropic.claude-haiku-4-5-20251001-v1:0`, `us.anthropic.claude-sonnet-4-6` |
+| **Prompt Caching Protocol** | `cache_control: {"type": "ephemeral"}` on the shared document block | `{"cachePoint": {"type": "default"}}` immediately after the shared document text block |
+| **Static Multi-Step Cache Prefix** | Identical static tool list + system corpus across Steps 1–3 so Step 1 writes cache and Steps 2–3 hit `cache_read_input_tokens` | Identical static `toolConfig` + `system` + `cachePoint` across Steps 1–3 so Step 1 writes cache and Steps 2–3 hit `cacheReadInputTokens` |
+| **Retry & Resilience** | `tenacity` `wait_exponential_jitter` on HTTP `429`/`529` + 3-state Circuit Breaker (`closed -> open -> half_open`) | `tenacity` `wait_exponential_jitter` on `ThrottlingException`/`ServiceUnavailableException`/`TooManyRequestsException` + Circuit Breaker |
+| **Structured Output** | Canonical MCP JSON Schema mapped to Anthropic `tools[].input_schema` | Canonical MCP JSON Schema mapped to Bedrock `toolConfig.tools[].toolSpec.inputSchema.json` |
 
-## 4. MCP JSON-RPC 2.0 Tool Contracts
+## 4. Verbatim Citation Verification (`backend/app/verifier.py`)
 
-`backend/app/mcp_server.py` exposes 5 strictly validated tools via `GET /api/mcp/tools` and `POST /api/mcp/rpc`:
+Every extracted obligation and cross-document contradiction is validated through Pydantic v2 `VerifiedCitation(doc_id: str, start_char: int, end_char: int, quote: str)`:
+- Confirms `doc_id` exists in the ingested packet.
+- Verifies verbatim substring presence in `documents[doc_id].text` and aligns exact `(start_char, end_char)` offsets so `doc_text[start_char:end_char] == quote`.
+- Rejects any hallucinated or paraphrased claim prior to PostgreSQL persistence and UI highlight rendering.
 
-1. `mcp_list_packet_documents` — Enumerates documents, versions, page counts, and character lengths in a packet.
-2. `mcp_search_packet_clauses` — Locates candidate normative clauses across documents with exact character offsets.
-3. `mcp_extract_obligations` — Normalizes contractual/operational commitments (breach SLA hours, RTO minutes, retention days, key rotation cadence, API burst quotas) and attaches `(doc_id, span_start, span_end)` citations.
-4. `mcp_detect_contradictions` — Cross-references normalized obligations across distinct documents to flag numeric/SLA conflicts with dual-span provenance and remediation guidance.
-5. `mcp_verify_span_citation` — Deterministic verification gate asserting `doc_id` existence, span bounds, and verbatim match against `doc.content[span_start:span_end]`.
+## 5. Production Packaging & Deployment
+
+- **Authentication (`backend/app/auth.py`)**: HS256 JWT issuance and verification via `PyJWT` (`/api/auth/token`, `/api/auth/demo-token`, `/api/auth/me`) with `REQUIRE_AUTH=1` strict enforcement mode.
+- **Containers & Orchestration**: `Dockerfile`, `docker-compose.yml` (FastAPI + PostgreSQL 16 + Nginx web), and `k8s/deployment.yaml` (Deployment, Service, ConfigMap, Secret references, liveness/readiness probes).
+- **CI/CD (`.github/workflows/ci.yml`)**: Automated GitHub Actions workflow running the 25-packet Pytest regression suite (`pypdf`, `tenacity`, `PyJWT`, `VerifiedCitation`, SSE `job_checkpoints` replay) and validating committed live Bedrock benchmark artifacts.

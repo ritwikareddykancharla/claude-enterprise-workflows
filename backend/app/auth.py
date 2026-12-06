@@ -1,18 +1,16 @@
-"""Self-contained HS256 JWT authentication utilities (stdlib-only for Lambda portability)."""
+"""HS256 JWT authentication powered by PyJWT with optional REQUIRE_AUTH enforcement."""
 
 from __future__ import annotations
 
-import base64
-import hashlib
 import hmac
-import json
 import time
 from typing import Any, Dict, Optional
 
+import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from backend.app.config import settings
+from backend.app.config import require_auth_enabled, settings
 
 _bearer = HTTPBearer(auto_error=False)
 
@@ -32,15 +30,6 @@ DEMO_USERS: Dict[str, Dict[str, str]] = {
 }
 
 
-def _b64url_encode(data: bytes) -> str:
-    return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
-
-
-def _b64url_decode(segment: str) -> bytes:
-    padding = "=" * (-len(segment) % 4)
-    return base64.urlsafe_b64decode(segment + padding)
-
-
 def create_access_token(
     subject: str,
     *,
@@ -50,9 +39,9 @@ def create_access_token(
     ttl_seconds: Optional[int] = None,
     secret: Optional[str] = None,
 ) -> str:
+    """Issue an HS256-signed JWT access token using PyJWT."""
     now = int(time.time())
     exp = now + (ttl_seconds if ttl_seconds is not None else settings.jwt_ttl_seconds)
-    header = {"alg": "HS256", "typ": "JWT"}
     payload = {
         "sub": subject,
         "name": name,
@@ -62,29 +51,23 @@ def create_access_token(
         "exp": exp,
         "iss": "claude-enterprise-workflows",
     }
-    h_b64 = _b64url_encode(json.dumps(header, separators=(",", ":")).encode("utf-8"))
-    p_b64 = _b64url_encode(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
-    signing_input = f"{h_b64}.{p_b64}".encode("ascii")
-    key = (secret or settings.jwt_secret).encode("utf-8")
-    sig = hmac.new(key, signing_input, hashlib.sha256).digest()
-    return f"{h_b64}.{p_b64}.{_b64url_encode(sig)}"
+    return jwt.encode(payload, secret or settings.jwt_secret, algorithm="HS256")
 
 
 def verify_access_token(token: str, *, secret: Optional[str] = None) -> Dict[str, Any]:
-    parts = token.split(".")
-    if len(parts) != 3:
-        raise ValueError("Malformed JWT token")
-    h_b64, p_b64, s_b64 = parts
-    signing_input = f"{h_b64}.{p_b64}".encode("ascii")
-    key = (secret or settings.jwt_secret).encode("utf-8")
-    expected_sig = hmac.new(key, signing_input, hashlib.sha256).digest()
-    actual_sig = _b64url_decode(s_b64)
-    if not hmac.compare_digest(expected_sig, actual_sig):
-        raise ValueError("Invalid JWT signature")
-    payload = json.loads(_b64url_decode(p_b64).decode("utf-8"))
-    if int(payload.get("exp", 0)) < int(time.time()):
-        raise ValueError("JWT token expired")
-    return payload
+    """Verify an HS256 JWT signature and expiration using PyJWT."""
+    try:
+        decoded = jwt.decode(
+            token,
+            secret or settings.jwt_secret,
+            algorithms=["HS256"],
+            options={"require": ["exp", "sub"]},
+        )
+        return dict(decoded)
+    except jwt.ExpiredSignatureError as exc:
+        raise ValueError("JWT token expired") from exc
+    except jwt.InvalidTokenError as exc:
+        raise ValueError(f"Invalid JWT token: {exc}") from exc
 
 
 def authenticate_user(email: str, password: str) -> Optional[Dict[str, str]]:
@@ -104,6 +87,7 @@ def authenticate_user(email: str, password: str) -> Optional[Dict[str, str]]:
 def get_current_user(
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(_bearer),
 ) -> Dict[str, Any]:
+    """Strict bearer JWT guard (always enforces valid HS256 JWT)."""
     if credentials is None or not credentials.credentials:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -111,7 +95,9 @@ def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         )
     try:
-        return verify_access_token(credentials.credentials)
+        user = verify_access_token(credentials.credentials)
+        user["auth_mode"] = "jwt-bearer"
+        return user
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -123,6 +109,10 @@ def get_current_user(
 def get_optional_user(
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(_bearer),
 ) -> Dict[str, Any]:
+    """Optional bearer guard: enforces JWT when REQUIRE_AUTH=1, open demo session otherwise."""
+    if require_auth_enabled():
+        return get_current_user(credentials)
+
     if credentials is None or not credentials.credentials:
         return {
             "sub": "analyst@deloitte-studio.ai",

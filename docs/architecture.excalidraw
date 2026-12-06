@@ -4,239 +4,225 @@
   "source": "claude-enterprise-workflows",
   "elements": [
     {
-      "id": "jwt",
+      "id": "fastapi_jwt",
       "type": "rectangle",
       "x": 36,
-      "y": 115,
-      "width": 236,
-      "height": 116,
-      "strokeColor": "#7C3AED",
+      "y": 116,
+      "width": 248,
+      "height": 118,
+      "strokeColor": "#6D28D9",
       "backgroundColor": "#EDE9FE",
       "fillStyle": "solid",
       "strokeWidth": 2,
       "roughness": 1,
-      "roundness": {
-        "type": 3
-      },
-      "seed": 6000
+      "roundness": { "type": 3 },
+      "seed": 7001
     },
     {
-      "id": "jwt_t",
+      "id": "fastapi_jwt_t",
       "type": "text",
       "x": 48,
-      "y": 127,
-      "width": 212,
+      "y": 128,
+      "width": 224,
       "height": 96,
-      "text": "FastAPI REST + JWT Auth\nMulti-doc packet upload\nSOPs, vendor MSAs, runbooks\nTyped SSE event stream:\nretrieve -> synth -> verify -> out",
-      "fontSize": 14,
+      "text": "FastAPI REST + PyJWT Auth\nPOST /api/jobs/upload (2-5 PDFs)\nPOST /api/jobs (JSON packets)\nHS256 JWT (/api/auth/token)\nREQUIRE_AUTH=1 bearer guard",
+      "fontSize": 13,
       "fontFamily": 1,
-      "strokeColor": "#141413"
+      "strokeColor": "#171226"
     },
     {
-      "id": "mcp",
+      "id": "pypdf_mcp",
       "type": "rectangle",
       "x": 36,
-      "y": 262,
-      "width": 236,
-      "height": 95,
-      "strokeColor": "#DB2777",
+      "y": 270,
+      "width": 248,
+      "height": 106,
+      "strokeColor": "#BE185D",
       "backgroundColor": "#FCE7F3",
       "fillStyle": "solid",
       "strokeWidth": 2,
       "roughness": 1,
-      "roundness": {
-        "type": 3
-      },
-      "seed": 6001
+      "roundness": { "type": 3 },
+      "seed": 7002
     },
     {
-      "id": "mcp_t",
+      "id": "pypdf_mcp_t",
       "type": "text",
       "x": 48,
-      "y": 274,
-      "width": 212,
-      "height": 75,
-      "text": "MCP Document Server\nExact (doc_id, span_start/end)\nCross-doc clause search\n250/250 schema-validated calls",
-      "fontSize": 14,
+      "y": 282,
+      "width": 224,
+      "height": 84,
+      "text": "PDF Parser (pypdf) + MCP\npypdf.PdfReader text extraction\nDeterministic (start, end) offsets\n5 strict MCP JSON-RPC 2.0 tools\nStep 1 checkpoint: ingesting",
+      "fontSize": 13,
       "fontFamily": 1,
-      "strokeColor": "#141413"
+      "strokeColor": "#171226"
     },
     {
-      "id": "prv",
+      "id": "claude_adapter",
       "type": "rectangle",
-      "x": 340,
-      "y": 115,
-      "width": 264,
-      "height": 116,
+      "x": 352,
+      "y": 116,
+      "width": 268,
+      "height": 118,
       "strokeColor": "#4338CA",
       "backgroundColor": "#E0E7FF",
       "fillStyle": "solid",
       "strokeWidth": 2,
       "roughness": 1,
-      "roundness": {
-        "type": 3
-      },
-      "seed": 6002
+      "roundness": { "type": 3 },
+      "seed": 7003
     },
     {
-      "id": "prv_t",
+      "id": "claude_adapter_t",
       "type": "text",
-      "x": 352,
-      "y": 127,
-      "width": 240,
+      "x": 364,
+      "y": 128,
+      "width": 244,
       "height": 96,
-      "text": "Unified Provider Layer\nAnthropic Direct + AWS Bedrock\nEphemeral prompt caching\n429/529 backoff & circuit break\n-66.5% cost ($0.062 -> $0.021)",
-      "fontSize": 14,
+      "text": "Unified Claude Adapter\nPROVIDER=anthropic | bedrock\nClaude Haiku 4.5 & Sonnet 4.6\ncache_control / cachePoint: default\ntenacity 429/529 jitter backoff",
+      "fontSize": 13,
       "fontFamily": 1,
-      "strokeColor": "#141413"
+      "strokeColor": "#171226"
     },
     {
-      "id": "dif",
+      "id": "cached_steps",
       "type": "rectangle",
-      "x": 340,
-      "y": 262,
-      "width": 264,
-      "height": 95,
+      "x": 352,
+      "y": 270,
+      "width": 268,
+      "height": 106,
       "strokeColor": "#0891B2",
       "backgroundColor": "#CFFAFE",
       "fillStyle": "solid",
       "strokeWidth": 2,
       "roughness": 1,
-      "roundness": {
-        "type": 3
-      },
-      "seed": 6003
+      "roundness": { "type": 3 },
+      "seed": 7004
     },
     {
-      "id": "dif_t",
+      "id": "cached_steps_t",
       "type": "text",
-      "x": 352,
-      "y": 274,
-      "width": 240,
-      "height": 75,
-      "text": "Obligation & Conflict Diff\nExtracts structured obligations\nDetects cross-doc SLA/DPA diffs\n100% contradiction recall",
-      "fontSize": 14,
+      "x": 364,
+      "y": 282,
+      "width": 244,
+      "height": 84,
+      "text": "3-Step Cached Extraction\nStatic toolConfig preserves prefix\n1. extract_obligations (cache write)\n2. detect_contradictions (cache read)\n3. compliance_audit_summary (read)",
+      "fontSize": 13,
       "fontFamily": 1,
-      "strokeColor": "#141413"
+      "strokeColor": "#171226"
     },
     {
-      "id": "ver",
+      "id": "verbatim_verifier",
       "type": "rectangle",
-      "x": 674,
-      "y": 115,
-      "width": 266,
-      "height": 116,
-      "strokeColor": "#15803D",
+      "x": 688,
+      "y": 116,
+      "width": 268,
+      "height": 118,
+      "strokeColor": "#059669",
       "backgroundColor": "#DCFCE7",
       "fillStyle": "solid",
       "strokeWidth": 2,
       "roughness": 1,
-      "roundness": {
-        "type": 3
-      },
-      "seed": 6004
+      "roundness": { "type": 3 },
+      "seed": 7005
     },
     {
-      "id": "ver_t",
+      "id": "verbatim_verifier_t",
       "type": "text",
-      "x": 686,
-      "y": 127,
-      "width": 242,
+      "x": 700,
+      "y": 128,
+      "width": 244,
       "height": 96,
-      "text": "Span Verification Gate\nVerifies every claim against\nverbatim document byte offsets\nRejects ungrounded claims:\n13/13 hallucination probes blocked",
-      "fontSize": 14,
+      "text": "Verbatim Citation Verifier\nPydantic VerifiedCitation model:\n(doc_id, start_char, end_char, quote)\ndoc_text[start:end] == quote gate\nDrops fabricated quotes pre-save",
+      "fontSize": 13,
       "fontFamily": 1,
-      "strokeColor": "#141413"
+      "strokeColor": "#171226"
     },
     {
-      "id": "db",
+      "id": "pg_checkpoints",
       "type": "rectangle",
-      "x": 674,
-      "y": 262,
-      "width": 266,
-      "height": 95,
-      "strokeColor": "#B45309",
+      "x": 688,
+      "y": 270,
+      "width": 268,
+      "height": 106,
+      "strokeColor": "#D97706",
       "backgroundColor": "#FEF3C7",
       "fillStyle": "solid",
       "strokeWidth": 2,
       "roughness": 1,
-      "roundness": {
-        "type": 3
-      },
-      "seed": 6005
+      "roundness": { "type": 3 },
+      "seed": 7006
     },
     {
-      "id": "db_t",
+      "id": "pg_checkpoints_t",
       "type": "text",
-      "x": 686,
-      "y": 274,
-      "width": 242,
-      "height": 75,
-      "text": "PostgreSQL / SQLite Audit\nPersisted audit trails & diffs\nReload-safe workflow state\nDocker Compose w/ Postgres 16",
-      "fontSize": 14,
+      "x": 700,
+      "y": 282,
+      "width": 244,
+      "height": 84,
+      "text": "PostgreSQL job_checkpoints\nPK(job_id, step_name) + JSONB\nGET /jobs/{job_id}/stream (SSE)\nReload replays DB (replayed: true)\nZero duplicate Claude API billing",
+      "fontSize": 13,
       "fontFamily": 1,
-      "strokeColor": "#141413"
+      "strokeColor": "#171226"
     },
     {
-      "id": "ui",
+      "id": "workbench_ui",
       "type": "rectangle",
-      "x": 1010,
-      "y": 115,
-      "width": 252,
-      "height": 116,
-      "strokeColor": "#7C3AED",
+      "x": 1024,
+      "y": 116,
+      "width": 260,
+      "height": 118,
+      "strokeColor": "#6D28D9",
       "backgroundColor": "#EDE9FE",
       "fillStyle": "solid",
       "strokeWidth": 2,
       "roughness": 1,
-      "roundness": {
-        "type": 3
-      },
-      "seed": 6006
+      "roundness": { "type": 3 },
+      "seed": 7007
     },
     {
-      "id": "ui_t",
+      "id": "workbench_ui_t",
       "type": "text",
-      "x": 1022,
-      "y": 127,
-      "width": 228,
+      "x": 1036,
+      "y": 128,
+      "width": 236,
       "height": 96,
-      "text": "Create UI Pro (Prism)\nLive SSE ChainOfThought UI\nAnthropic <-> Bedrock toggle\nSide-by-side Diff & Span Viewer\nCaching Benchmark Sparklines",
-      "fontSize": 14,
+      "text": "Highlight & Replay UI\n2-5 PDF drag-and-drop uploader\nLive SSE step trace + Reload button\nClickable (start..end) span viewer\nLive 25-packet Bedrock SVG charts",
+      "fontSize": 13,
       "fontFamily": 1,
-      "strokeColor": "#141413"
+      "strokeColor": "#171226"
     },
     {
-      "id": "ci",
+      "id": "docker_k8s_ci",
       "type": "rectangle",
-      "x": 1010,
-      "y": 262,
-      "width": 252,
-      "height": 95,
-      "strokeColor": "#18181B",
+      "x": 1024,
+      "y": 270,
+      "width": 260,
+      "height": 106,
+      "strokeColor": "#1C1530",
       "backgroundColor": "#F4F4F5",
       "fillStyle": "solid",
       "strokeWidth": 2,
       "roughness": 1,
-      "roundness": {
-        "type": 3
-      },
-      "seed": 6007
+      "roundness": { "type": 3 },
+      "seed": 7008
     },
     {
-      "id": "ci_t",
+      "id": "docker_k8s_ci_t",
       "type": "text",
-      "x": 1022,
-      "y": 274,
-      "width": 228,
-      "height": 75,
-      "text": "36 Pytest + AWS Deploy\n25 deterministic packet checks\nGitHub Actions CI + Docker\nS3 OAC + CloudFront + Lambda",
-      "fontSize": 14,
+      "x": 1036,
+      "y": 282,
+      "width": 236,
+      "height": 84,
+      "text": "Docker, Kubernetes & CI\ndocker-compose (API + PG16 + Web)\nk8s/deployment.yaml (Probes + CM)\nGitHub Actions: 38 Pytest (25 pkts)\nAWS CloudFront OAC + Lambda URL",
+      "fontSize": 13,
       "fontFamily": 1,
-      "strokeColor": "#141413"
+      "strokeColor": "#171226"
     }
   ],
   "appState": {
-    "viewBackgroundColor": "#FAF8FF"
-  }
+    "viewBackgroundColor": "#FAF8FF",
+    "gridSize": 20
+  },
+  "files": {}
 }

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import json
 import uuid
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
-from fastapi import Depends, FastAPI, HTTPException, Query, status
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
@@ -16,17 +16,20 @@ from backend.app.auth import (
     get_current_user,
     get_optional_user,
 )
-from backend.app.config import settings
+from backend.app.config import active_provider_name, require_auth_enabled, settings
 from backend.app.db import db_store
 from backend.app.mcp_server import MCPDocumentServer
 from backend.app.models import (
     DocumentPacket,
+    JobCreateRequest,
+    JobResponse,
     PacketCreateRequest,
     TokenRequest,
     TokenResponse,
     WorkflowRunRequest,
     WorkflowRunResult,
 )
+from backend.app.pdf_parser import parse_uploaded_pdfs
 from backend.app.workflow import workflow_engine
 
 app = FastAPI(
@@ -34,7 +37,8 @@ app = FastAPI(
     version=settings.version,
     description=(
         "Full-stack Claude + AWS Bedrock + MCP enterprise knowledge workflow studio "
-        "with typed SSE streaming, prompt caching, and verbatim span-citation verification."
+        "with multi-PDF upload (pypdf), resumable Postgres-checkpointed SSE streaming, "
+        "prompt caching, tenacity backoff, and strict verbatim citation verification."
     ),
 )
 
@@ -53,10 +57,12 @@ def health() -> Dict[str, Any]:
         "status": "ok",
         "service": settings.app_name,
         "version": settings.version,
+        "active_provider": active_provider_name(),
         "database_backend": "postgresql" if db_store.is_postgres else "sqlite",
+        "require_auth": require_auth_enabled(),
         "providers": {
-            "anthropic": [settings.anthropic_model, settings.anthropic_fast_model],
-            "bedrock": [settings.bedrock_model, settings.bedrock_fast_model],
+            "anthropic": [settings.anthropic_model, settings.anthropic_sonnet_model],
+            "bedrock": [settings.bedrock_model, settings.bedrock_sonnet_model],
         },
         "prompt_caching_default": settings.enable_prompt_caching,
         "packets_loaded": len(db_store.list_packets()),
@@ -110,6 +116,114 @@ def get_me(user: Dict[str, Any] = Depends(get_current_user)) -> Dict[str, Any]:
     return {"authenticated": True, "user": user}
 
 
+# ------------------------------------------------------------------
+# Multi-PDF Upload + Checkpointed Resumable Jobs API
+# ------------------------------------------------------------------
+@app.post("/api/jobs/upload", response_model=JobResponse, status_code=201)
+async def upload_pdf_job(
+    files: List[UploadFile] = File(..., description="Upload 2-5 company PDFs (MSA, Addendum, SOP)"),
+    title: Optional[str] = Form(default=None),
+    provider: Optional[str] = Form(default=None),
+    model: Optional[str] = Form(default=None),
+    enable_prompt_caching: bool = Form(default=True),
+    user: Dict[str, Any] = Depends(get_optional_user),
+) -> JobResponse:
+    """Ingest 2-5 PDFs via pypdf, extract deterministic char offsets, and create a checkpointed job."""
+    raw_files = []
+    for uf in files:
+        content = await uf.read()
+        raw_files.append((uf.filename or "document.pdf", content))
+    try:
+        parsed_docs = parse_uploaded_pdfs(raw_files, min_files=2, max_files=5)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    return workflow_engine.create_job_from_parsed_pdfs(
+        parsed_docs,
+        title=title,
+        provider_name=provider,
+        model=model,
+        enable_prompt_caching=enable_prompt_caching,
+        actor=str(user.get("sub", "analyst@deloitte-studio.ai")),
+    )
+
+
+@app.post("/api/jobs", response_model=JobResponse, status_code=201)
+def create_job(
+    payload: JobCreateRequest,
+    user: Dict[str, Any] = Depends(get_optional_user),
+) -> JobResponse:
+    """Create a checkpointed workflow job from a preloaded sample packet or JSON documents."""
+    try:
+        return workflow_engine.create_job_from_request(
+            payload,
+            actor=str(user.get("sub", "analyst@deloitte-studio.ai")),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.get("/api/jobs")
+def list_jobs(
+    limit: int = Query(default=25, ge=1, le=200),
+    _user: Dict[str, Any] = Depends(get_optional_user),
+) -> Dict[str, Any]:
+    jobs = db_store.list_jobs(limit=limit)
+    return {"count": len(jobs), "jobs": jobs}
+
+
+@app.get("/api/jobs/{job_id}", response_model=JobResponse)
+def get_job(
+    job_id: str,
+    _user: Dict[str, Any] = Depends(get_optional_user),
+) -> JobResponse:
+    job = workflow_engine.get_job_response(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail=f"Job '{job_id}' not found")
+    return job
+
+
+def _build_job_sse_response(job_id: str, step_delay_ms: int) -> StreamingResponse:
+    if db_store.get_job(job_id) is None:
+        raise HTTPException(status_code=404, detail=f"Job '{job_id}' not found")
+    generator = workflow_engine.stream_job_events(
+        job_id,
+        step_delay_s=step_delay_ms / 1000.0,
+    )
+    return StreamingResponse(
+        generator,
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
+
+
+@app.get("/jobs/{job_id}/stream")
+async def stream_job(
+    job_id: str,
+    step_delay_ms: int = Query(default=40, ge=0, le=500),
+    _user: Dict[str, Any] = Depends(get_optional_user),
+) -> StreamingResponse:
+    """Resumable typed SSE stream (`ingesting -> extracting -> verifying -> complete`) with DB checkpoint replay."""
+    return _build_job_sse_response(job_id, step_delay_ms)
+
+
+@app.get("/api/jobs/{job_id}/stream")
+async def stream_job_api_alias(
+    job_id: str,
+    step_delay_ms: int = Query(default=40, ge=0, le=500),
+    _user: Dict[str, Any] = Depends(get_optional_user),
+) -> StreamingResponse:
+    """API-prefixed alias for resumable SSE streaming behind CloudFront `/api/*`."""
+    return _build_job_sse_response(job_id, step_delay_ms)
+
+
+# ------------------------------------------------------------------
+# Packets, Classic Workflows, MCP JSON-RPC & Benchmarks
+# ------------------------------------------------------------------
 @app.get("/api/packets", response_model=List[DocumentPacket])
 def list_packets() -> List[DocumentPacket]:
     return db_store.list_packets()
@@ -162,7 +276,6 @@ async def stream_workflow(
     step_delay_ms: int = Query(default=60, ge=0, le=500),
     user: Dict[str, Any] = Depends(get_optional_user),
 ) -> StreamingResponse:
-    """Typed Server-Sent Events (SSE) endpoint streaming retrieval -> synthesis -> verification -> output."""
     if payload.custom_packet is None and payload.packet_id:
         if db_store.get_packet(payload.packet_id) is None:
             raise HTTPException(status_code=404, detail=f"Packet '{payload.packet_id}' not found")

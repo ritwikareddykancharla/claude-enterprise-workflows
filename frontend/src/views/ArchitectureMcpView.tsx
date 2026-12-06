@@ -103,22 +103,22 @@ export function ArchitectureMcpView({
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {[
           {
-            title: "Dual-Provider Abstraction",
+            title: "Unified Claude Provider Adapter",
             badge: "Anthropic + AWS Bedrock",
             icon: <RiCloudLine />,
-            body: "Identical JSON Schema tool definitions across Anthropic Direct (claude-sonnet-4-5 / claude-haiku-4-5) and AWS Bedrock Converse (claude-3-5-sonnet-v2 / nova-lite-v1) with exponential backoff + circuit breaking on 429/529 throttling.",
+            body: "Identical JSON Schema tool definitions across Anthropic Direct and AWS Bedrock Converse (Claude Haiku 4.5 & Claude Sonnet 4.6) with tenacity exponential jitter backoff + circuit breaking on 429/529 throttling.",
           },
           {
-            title: "Ephemeral Prompt Caching",
-            badge: "-66.5% Cost · -85.4% p95",
+            title: "Prompt Caching & Resumable SSE",
+            badge: "cachePoint + job_checkpoints",
             icon: <RiServerLine />,
-            body: "SHA-256 prefix keying attaches cache_control: ephemeral (Anthropic) or cachePoint: default (Bedrock) to multi-document packet corpora, reusing indexed spans across iterative legal & SRE queries.",
+            body: "Static multi-tool prefixes attach cache_control: ephemeral (Anthropic) or cachePoint: default (Bedrock) to multi-PDF corpora, while PostgreSQL job_checkpoints replay completed SSE steps at $0.00 on reconnect.",
           },
           {
-            title: "Strict Citation Verification Gate",
-            badge: "Zero Ungrounded Claims",
+            title: "Verbatim Citation Verification Gate",
+            badge: "VerifiedCitation Python Gate",
             icon: <RiShieldCheckLine />,
-            body: "Stage 3 verifies every obligation and contradiction via mcp_verify_span_citation against exact source slices doc.content[span_start:span_end], rejecting fabricated claims before SQLite/PostgreSQL persistence.",
+            body: "Verifies every obligation and contradiction via Pydantic VerifiedCitation against exact source slices doc_text[start_char:end_char] == quote, rejecting fabricated claims before PostgreSQL persistence.",
           },
         ].map((card) => (
           <div

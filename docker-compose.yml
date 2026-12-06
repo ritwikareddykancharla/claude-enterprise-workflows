@@ -24,26 +24,33 @@ services:
     environment:
       DATABASE_URL: postgresql://studio:studio_password@postgres:5432/claude_workflows
       JWT_SECRET: ${JWT_SECRET:-claude-enterprise-workflows-docker-secret}
+      PROVIDER: ${PROVIDER:-bedrock}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       AWS_REGION: ${AWS_REGION:-us-west-2}
+      BEDROCK_MODEL: ${BEDROCK_MODEL:-us.anthropic.claude-haiku-4-5-20251001-v1:0}
       ENABLE_PROMPT_CACHING: "true"
+      REQUIRE_AUTH: ${REQUIRE_AUTH:-0}
     ports:
       - "8000:8000"
     depends_on:
       postgres:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
-  frontend:
-    image: node:22-alpine
+  web:
+    image: nginx:1.27-alpine
     container_name: claude-workflows-web
-    working_dir: /app
-    volumes:
-      - ./frontend:/app
-    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0 --port 5173"
     ports:
-      - "5173:5173"
+      - "8080:80"
+    volumes:
+      - ./web:/usr/share/nginx/html:ro
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
 volumes:
   pgdata:

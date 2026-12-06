@@ -1,93 +1,104 @@
 # Claude Enterprise Knowledge & Workflow Studio
 
-**Full-Stack Anthropic Claude + AWS Bedrock + MCP Enterprise Knowledge & Contradiction Analysis Platform**
+**Production Multi-PDF Enterprise Audit Platform — FastAPI, React/TypeScript, PostgreSQL Checkpoints, Unified Anthropic & AWS Bedrock Prompt Caching, Verbatim Citation Verification, Docker, Kubernetes & CI/CD**
 
-A standalone, production-grade agentic workflow studio that ingests multi-document enterprise packets (SOPs, Vendor MSAs, DPAs, Security SLAs, and DR Runbooks), streams a 4-stage typed Server-Sent Events (SSE) analysis pipeline (`retrieval -> synthesis -> verification -> output`) powered by a Model Context Protocol (MCP) JSON-RPC 2.0 server, detects cross-document SLA/policy contradictions with exact `(doc_id, span_start, span_end)` citations, and enforces a strict verbatim verification gate rejecting ungrounded claims before database persistence.
+A full-stack enterprise knowledge-work automation platform designed for regulated legal, security, procurement, and SRE teams reviewing multi-document vendor packets (Master Services Agreements, Data Processing Addenda, Security Policies, and Disaster Recovery Runbooks).
+
+> **Live Demo (AWS CloudFront + Lambda):** [https://d83yttjnjy3qg.cloudfront.net/](https://d83yttjnjy3qg.cloudfront.net/)
 
 ---
 
+## Enterprise Problem & End-to-End Walkthrough
 
-## System Architecture (Excalidraw)
+In financial services, healthcare, supply chain, and federal engagements, approving a single vendor packet requires cross-checking 2–5 independent PDFs owned by different teams: legal drafts the MSA (`72-hour` breach notice, `4-hour` RTO, `7-year` SEC audit log retention), privacy signs the DPA (`24-hour` breach notice), and platform SREs maintain the DR Runbook (`15-minute` failover target, `90-day` S3 log purge). Naive LLM scripts break down in production across four concrete failure modes:
+
+1. **Uncached Multi-Turn Spend & Cloud Throttling:** Re-sending 20–40 pages of shared contract text across extraction, contradiction detection, and audit summary turns multiplies input token spend, while unguarded API clients crash on Anthropic `429/529` or AWS Bedrock `ThrottlingException`.
+2. **Re-Billing on Browser Reload:** Long-running multi-document streams restart from scratch when a user refreshes the page or drops VPN connectivity, re-invoking Claude and double-billing tokens.
+3. **Ungrounded or Paraphrased Citations:** Regulated reviewers cannot sign off on summaries unless every extracted obligation and conflict maps verbatim to an exact `(doc_id, start_char, end_char)` slice in the uploaded PDF.
+4. **Silent Unit-Mismatched Contradictions:** Chunk-only RAG retrieves isolated snippets and misses numeric collisions expressed in different units (`4 hours` vs. `15 minutes`; `7 years` vs. `90 days`).
+
+### How Every Layer Works Together
+
+- **Multi-PDF Ingestion (`backend/app/pdf_parser.py`):** `POST /api/jobs/upload` accepts 2–5 uploaded company PDFs via multipart form upload, extracts normalized text using `pypdf.PdfReader` with deterministic character offsets (`doc_id`, `filename`, `page_count`, `char_count`, `text`), and immediately persists the `ingesting` checkpoint.
+- **Unified Claude Adapter (`backend/app/providers.py`):** A single Python wrapper switches cleanly via `PROVIDER=anthropic|bedrock` across **Claude Haiku 4.5** and **Claude Sonnet 4.6**. It attaches `cache_control: {"type": "ephemeral"}` on Anthropic Messages API and `{"cachePoint": {"type": "default"}}` on AWS Bedrock Converse, holds a static tool schema across multi-step turns so Step 1 writes the cache and Steps 2 & 3 hit cache reads, and wraps upstream calls with `tenacity` exponential jitter backoff (`wait_exponential_jitter`) plus a 3-state circuit breaker on `429`/`529`/`ThrottlingException`.
+- **Resumable SSE + PostgreSQL Checkpoints (`backend/app/db.py`, `backend/app/workflow.py`):** Every completed stage (`ingesting` → `extracting` → `verifying` → `complete`) is saved into `job_checkpoints(job_id TEXT, step_name TEXT, payload JSONB, created_at TIMESTAMP, PRIMARY KEY(job_id, step_name))` (PostgreSQL via `DATABASE_URL`, with identical SQLite schema locally). Reconnecting to `GET /jobs/{job_id}/stream` (or `/api/jobs/{job_id}/stream`) replays already-checkpointed steps directly from the database (`replayed: true`, `claude_calls: 0`, `$0.00` re-billed) before continuing any uncompleted steps.
+- **Verbatim Citation Verifier (`backend/app/verifier.py`):** Enforces Pydantic v2 `VerifiedCitation(doc_id: str, start_char: int, end_char: int, quote: str)` on every obligation and cross-document contradiction, verifying in Python that `doc_text[start_char:end_char] == quote` and rejecting any fabricated quote before PostgreSQL persistence and clickable UI highlight rendering.
+- **Production Security, Containers & CI/CD:** HS256 JWT authentication via `PyJWT` (`/api/auth/token`, `/api/auth/me`, strict enforcement via `REQUIRE_AUTH=1`), `docker-compose.yml` (FastAPI + PostgreSQL 16 + Nginx web), Kubernetes manifest (`k8s/deployment.yaml` with Deployment, Service, ConfigMap, Secret refs, and liveness/readiness probes), and a 38-test 25-packet GitHub Actions Pytest suite.
+
+---
+
+## System Architecture
 
 ![Architecture Diagram](./docs/architecture.svg)
 
-> Editable Excalidraw source: [`docs/architecture.excalidraw`](./docs/architecture.excalidraw)
-
-## Measured Benchmark Metrics (`benchmarks/results.json`)
-
-Executed across **25 realistic multi-document enterprise packets** (`16–40` equivalent pages each, avg `28` pages) via `python3 benchmarks/run_benchmark.py`:
-
-| Metric | Measured Result | Notes |
-| --- | --- | --- |
-| **p95 Workflow Latency (Uncached)** | **`5.637 ms`** | Full corpus prefill/hashing + 4-stage MCP extraction (`p50: 4.236 ms`) |
-| **p95 Workflow Latency (Prompt Cached)** | **`0.821 ms`** | **`85.44%` latency reduction** via SHA-256 prefix caching (`p50: 0.657 ms`) |
-| **Structured Tool Schema Pass Rate** | **`250 / 250` (`100.0%`)** | Strict JSON Schema validation across 10 MCP tool calls × 25 packets |
-| **Citation-Verified Accuracy** | **`100.0%` (`359 / 359` claims)** | Every emitted obligation & contradiction verified verbatim against exact source spans |
-| **Ungrounded Claims Caught & Rejected** | **`13 / 13` (`100.0%`)** | Synthetic hallucination probes blocked at Stage 3 prior to DB persistence |
-| **Cross-Document Contradiction Recall** | **`100.0%`** | All planted MSA/DPA/Runbook SLA conflicts surfaced with dual-span provenance |
-| **Avg Token Cost per Packet (USD)** | **`$0.0619` -> `$0.0207`** | **`66.51%` cost savings** with ephemeral prompt caching (`cache_control` / `cachePoint`) |
+> Editable Excalidraw source: [`docs/architecture.excalidraw`](./docs/architecture.excalidraw) · Full sequence & topology diagrams: [`ARCHITECTURE.md`](./ARCHITECTURE.md)
 
 ---
 
-## Core Architecture & Capabilities
+## Live AWS Bedrock Benchmark Results (`benchmarks/results.json`)
 
-1. **Python FastAPI + PostgreSQL/SQLite Backend (`backend/`)**:
-   - **REST + Typed SSE Streaming** (`POST /api/workflows/stream`) emitting live `retrieval -> synthesis -> verification -> output` stage events.
-   - **HS256 JWT Authentication** (`POST /api/auth/token`, `POST /api/auth/demo-token`, `GET /api/auth/me`) with zero native binary dependencies.
-   - **Dual-Backend Persistence (`backend/app/db.py`)**: Defaults to local SQLite (`workflow_studio.db`) and seamlessly switches to PostgreSQL 16 via `DATABASE_URL` in Docker.
-   - **MCP JSON-RPC 2.0 Server (`backend/app/mcp_server.py`)**: 5 strictly-typed document-packet tools with JSON Schema validation and exact character-span grounding.
-2. **Unified Provider Abstraction Layer (`backend/app/providers.py`)**:
-   - Identical structured tool schemas across **Anthropic Direct API** (`claude-sonnet-4-5`, `claude-haiku-4-5`) and **AWS Bedrock** (`anthropic.claude-3-5-sonnet-20241022-v2:0`, `us.amazon.nova-lite-v1:0`).
-   - Ephemeral prompt caching headers (`cache_control: ephemeral` on Anthropic, `cachePoint: default` on Bedrock Converse).
-   - Exponential backoff with jitter and 3-state circuit breaker (`closed -> open -> half_open`) on `429`/`529` throttling.
-3. **Create UI Pro Web App (`frontend/` — Theme: `prism`)**:
-   - Built with **React 19**, **TypeScript**, **Tailwind CSS v4**, **Create UI Pro** components, and `@create-ui/assets/icons` with `data-theme="prism"` (Violet · Pink · Cyan) and light/dark mode.
-   - Collapsible `Sidebar`, `Breadcrumb`, `SegmentedControl` provider switcher, Prompt Caching toggle, and live HS256 JWT session badge.
-   - **4 Interactive Views**: Workflow Studio (SSE `ChainOfThought`, `ChatTool` MCP invocations, inline side-by-side contradiction diff cards, custom packet uploader, adversarial probe toggle), Packet & Audit Registry, Benchmarks & Caching (4 `Sparkline` KPI cards + interactive 25-packet latency chart + WebGL `MeshGradient` card), and Architecture & MCP RPC Inspector.
-4. **Serverless AWS Deployment (`backend/lambda_handler.py` & `scripts/deploy_cloudfront.sh`)**:
-   - Lightweight stdlib + boto3 Lambda Function URL origin behind CloudFront `/api/*` with S3 OAC hosting `frontend/dist/`.
+Executed against **live AWS Bedrock Converse** (`us-west-2`) on **Claude Haiku 4.5** across **25 multi-document enterprise packets** (`150` real Bedrock Converse API calls: 3 steps × 2 modes × 25 packets). Every raw live Bedrock response is archived in [`benchmarks/live_bedrock_25packets.jsonl`](./benchmarks/live_bedrock_25packets.jsonl) and aggregated in [`benchmarks/results.json`](./benchmarks/results.json).
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md) for full Mermaid system diagrams and MCP schema specifications.
+| Metric | Live Measured Result | Notes |
+| --- | --- | --- |
+| **Execution Mode & Calls** | **`live_aws_bedrock_converse` (`150` calls)** | 25 packets × 3 steps (`extract_obligations`, `detect_contradictions`, `compliance_audit_summary`) × 2 modes |
+| **Avg Cost per 3-Step Packet (Uncached → Cached)** | **`$0.028158` → `$0.020250` (`-28.08%`)** | Full 3-step workflow including Step 1 cache write (`1.25×` write rate) |
+| **Follow-up Turn Cost Reduction (Steps 2 & 3)** | **`-51.40%`** | Steps 2 & 3 read the warm shared document prefix at `$0.10/MTok` (90% input discount) |
+| **Live Bedrock Prompt Cache Tokens** | **`119,029` write → `252,746` read** | Real `cacheWriteInputTokens` & `cacheReadInputTokens` via `cachePoint: {"type": "default"}` |
+| **p95 Total 3-Step Latency (Uncached → Cached)** | **`12,885.6 ms` → `12,800.0 ms` (`-0.66%`)** | Server-reported Bedrock `metrics.latencyMs` (`p50: 11,610 ms → 11,615 ms`; output generation dominates ~5K-token Haiku latency) |
+| **Pydantic v2 Schema Pass Rate** | **`150 / 150` (`100.0%`)** | Every live Bedrock `toolUse` response validated against strict Pydantic v2 models |
+| **Python Verbatim Citation Verification Rate** | **`505 / 505` (`100.0%`)** | Every live Claude quote verified verbatim in `documents[doc_id].text` with exact `(start_char, end_char)` offsets |
+| **Ground-Truth Contradiction Recall** | **`84 / 84` (`100.0%`)** | All planted breach SLA, RTO, audit retention, key rotation, and API quota conflicts matched |
+| **Adversarial Hallucination Probes Rejected** | **`13 / 13` (`100.0%`)** | Fabricated quotes rejected deterministically by `backend/app/verifier.py` prior to persistence |
+| **Total Live AWS API Spend** | **`$1.210211 USD`** | Measured across all 150 live Bedrock Converse calls |
+
+> *Bedrock inference profile ID used in benchmark: `us.anthropic.claude-haiku-4-5-20251001-v1:0` (`$1.00`/MTok input, `$1.25`/MTok cache write, `$0.10`/MTok cache read, `$5.00`/MTok output; minimum 4,096 tokens before `cachePoint`). Claude Sonnet 4.6 (`us.anthropic.claude-sonnet-4-6`) is also supported via `BEDROCK_MODEL`.*
 
 ---
 
 ## Quick Start
 
-### 1. Local Backend + Benchmark + Tests
+### 1. Local Backend, Tests & Benchmark Verification
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-# Run the 25-packet regression benchmark (regenerates benchmarks/results.json)
-python3 benchmarks/run_benchmark.py
+# Validate committed live AWS Bedrock benchmark artifacts (no AWS creds needed)
+python3 benchmarks/run_benchmark.py --verify-only
 
-# Run full pytest suite (36 tests including 25 deterministic packet regressions)
-pytest
+# Run full 38-test pytest suite (25-packet regressions, pypdf, tenacity, PyJWT, SSE checkpoint replay)
+pytest -v
 
 # Start FastAPI server on http://localhost:8000
-uvicorn backend.app.main:app --reload --port 8000
+PROVIDER=bedrock uvicorn backend.app.main:app --reload --port 8000
 ```
 
-### 2. Create UI Pro Frontend
+### 2. Re-Run the Live AWS Bedrock 25-Packet Benchmark
 
 ```bash
-cd frontend
-npm ci
-npm run dev      # http://localhost:5173 (proxies /api/* -> localhost:8000)
-npm run build    # Production TypeScript + Vite bundle
+eval "$(aws configure export-credentials --profile portfolio --format env)"
+export AWS_REGION=us-west-2
+python3 benchmarks/run_benchmark.py --limit 25 --max-workers 1 --min-interval 5.0
 ```
 
-### 3. Docker Compose (FastAPI + PostgreSQL 16 + Frontend)
+### 3. Docker Compose (FastAPI + PostgreSQL 16 + Nginx Web)
 
 ```bash
 docker compose up --build
+# API: http://localhost:8000/api/health
+# Web: http://localhost:8080
 ```
 
-### 4. Deploy to AWS CloudFront + S3 OAC + Lambda Function URL
+### 4. Kubernetes Deployment
 
 ```bash
-cd frontend && npm run build && cd ..
+kubectl apply -f k8s/deployment.yaml
+```
+
+### 5. Deploy to AWS CloudFront + S3 OAC + Lambda Function URL
+
+```bash
 AWS_REGION=us-west-2 ./scripts/deploy_cloudfront.sh
 ```

@@ -1,4 +1,4 @@
-"""Persistence layer supporting SQLite locally and PostgreSQL via DATABASE_URL in Docker."""
+"""Persistence layer supporting PostgreSQL (JSONB/TIMESTAMP) via DATABASE_URL and SQLite locally."""
 
 from __future__ import annotations
 
@@ -11,12 +11,17 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from backend.app.config import settings
-from backend.app.models import DocumentPacket, WorkflowRunResult
+from backend.app.models import (
+    DocumentPacket,
+    JobCheckpointRecord,
+    ParsedDocument,
+    WorkflowRunResult,
+)
 from backend.app.sample_packets import get_seed_packets
 
 
 class DatabaseStore:
-    """Dual-backend store (SQLite local default / PostgreSQL via DATABASE_URL)."""
+    """Dual-backend store (PostgreSQL via DATABASE_URL / SQLite local default)."""
 
     def __init__(self, database_url: Optional[str] = None) -> None:
         self.database_url = database_url or os.getenv("DATABASE_URL", settings.database_url)
@@ -95,6 +100,45 @@ class DatabaseStore:
                 )
                 cur.execute(
                     """
+                    CREATE TABLE IF NOT EXISTS jobs (
+                        job_id TEXT PRIMARY KEY,
+                        packet_id TEXT NOT NULL,
+                        title TEXT NOT NULL,
+                        provider TEXT NOT NULL,
+                        model TEXT NOT NULL,
+                        enable_prompt_caching INTEGER NOT NULL,
+                        inject_ungrounded_probe INTEGER NOT NULL DEFAULT 0,
+                        documents_json TEXT NOT NULL,
+                        status TEXT NOT NULL,
+                        created_by TEXT NOT NULL,
+                        created_at TEXT NOT NULL
+                    )
+                    """
+                )
+                # Exact checkpoint table required for resumable SSE streaming
+                cur.execute(
+                    """
+                    CREATE TABLE IF NOT EXISTS job_checkpoints (
+                        job_id TEXT NOT NULL,
+                        step_name TEXT NOT NULL,
+                        payload JSONB NOT NULL,
+                        created_at TIMESTAMP NOT NULL,
+                        PRIMARY KEY (job_id, step_name)
+                    )
+                    """
+                    if self.is_postgres
+                    else """
+                    CREATE TABLE IF NOT EXISTS job_checkpoints (
+                        job_id TEXT NOT NULL,
+                        step_name TEXT NOT NULL,
+                        payload TEXT NOT NULL,
+                        created_at TEXT NOT NULL,
+                        PRIMARY KEY (job_id, step_name)
+                    )
+                    """
+                )
+                cur.execute(
+                    """
                     CREATE TABLE IF NOT EXISTS audit_events (
                         event_id INTEGER PRIMARY KEY AUTOINCREMENT,
                         run_id TEXT NOT NULL,
@@ -126,6 +170,9 @@ class DatabaseStore:
             if pkt.packet_id not in existing:
                 self.save_packet(pkt)
 
+    # ------------------------------------------------------------------
+    # Packets
+    # ------------------------------------------------------------------
     def save_packet(self, packet: DocumentPacket) -> DocumentPacket:
         created_at = packet.created_at or datetime.now(timezone.utc).isoformat()
         pkt = packet.model_copy(update={"created_at": created_at})
@@ -191,20 +238,18 @@ class DatabaseStore:
                 rows = cur.fetchall()
             finally:
                 conn.close()
-        results: List[DocumentPacket] = []
-        for r in rows:
-            results.append(
-                DocumentPacket(
-                    packet_id=r[0],
-                    title=r[1],
-                    domain=r[2],
-                    description=r[3],
-                    total_pages=int(r[4]),
-                    documents=json.loads(r[5]),
-                    created_at=r[6],
-                )
+        return [
+            DocumentPacket(
+                packet_id=r[0],
+                title=r[1],
+                domain=r[2],
+                description=r[3],
+                total_pages=int(r[4]),
+                documents=json.loads(r[5]),
+                created_at=r[6],
             )
-        return results
+            for r in rows
+        ]
 
     def get_packet(self, packet_id: str) -> Optional[DocumentPacket]:
         ph = self._placeholder()
@@ -232,6 +277,220 @@ class DatabaseStore:
             created_at=r[6],
         )
 
+    # ------------------------------------------------------------------
+    # Jobs & Resumable Checkpoints (`job_checkpoints`)
+    # ------------------------------------------------------------------
+    def create_job(
+        self,
+        *,
+        job_id: str,
+        packet_id: str,
+        title: str,
+        provider: str,
+        model: str,
+        enable_prompt_caching: bool,
+        documents: List[ParsedDocument],
+        created_by: str,
+        inject_ungrounded_probe: bool = False,
+        status: str = "queued",
+    ) -> Dict[str, Any]:
+        created_at = datetime.now(timezone.utc).isoformat()
+        docs_json = json.dumps([d.model_dump() for d in documents])
+        ph = self._placeholder()
+        with self._lock:
+            conn = self._connect()
+            try:
+                cur = conn.cursor()
+                cur.execute(
+                    f"""
+                    INSERT INTO jobs (
+                        job_id, packet_id, title, provider, model,
+                        enable_prompt_caching, inject_ungrounded_probe,
+                        documents_json, status, created_by, created_at
+                    ) VALUES ({', '.join([ph] * 11)})
+                    """,
+                    (
+                        job_id,
+                        packet_id,
+                        title,
+                        provider,
+                        model,
+                        1 if enable_prompt_caching else 0,
+                        1 if inject_ungrounded_probe else 0,
+                        docs_json,
+                        status,
+                        created_by,
+                        created_at,
+                    ),
+                )
+                conn.commit()
+            finally:
+                conn.close()
+        return {
+            "job_id": job_id,
+            "packet_id": packet_id,
+            "title": title,
+            "provider": provider,
+            "model": model,
+            "enable_prompt_caching": enable_prompt_caching,
+            "inject_ungrounded_probe": inject_ungrounded_probe,
+            "documents": documents,
+            "status": status,
+            "created_by": created_by,
+            "created_at": created_at,
+        }
+
+    def get_job(self, job_id: str) -> Optional[Dict[str, Any]]:
+        ph = self._placeholder()
+        with self._lock:
+            conn = self._connect()
+            try:
+                cur = conn.cursor()
+                cur.execute(
+                    f"""
+                    SELECT job_id, packet_id, title, provider, model,
+                           enable_prompt_caching, inject_ungrounded_probe,
+                           documents_json, status, created_by, created_at
+                    FROM jobs WHERE job_id = {ph}
+                    """,
+                    (job_id,),
+                )
+                r = cur.fetchone()
+            finally:
+                conn.close()
+        if not r:
+            return None
+        return {
+            "job_id": r[0],
+            "packet_id": r[1],
+            "title": r[2],
+            "provider": r[3],
+            "model": r[4],
+            "enable_prompt_caching": bool(r[5]),
+            "inject_ungrounded_probe": bool(r[6]),
+            "documents": [ParsedDocument(**d) for d in json.loads(r[7])],
+            "status": r[8],
+            "created_by": r[9],
+            "created_at": r[10],
+        }
+
+    def list_jobs(self, limit: int = 25) -> List[Dict[str, Any]]:
+        ph = self._placeholder()
+        with self._lock:
+            conn = self._connect()
+            try:
+                cur = conn.cursor()
+                cur.execute(
+                    f"""
+                    SELECT job_id, packet_id, title, provider, model,
+                           enable_prompt_caching, status, created_by, created_at
+                    FROM jobs ORDER BY created_at DESC LIMIT {ph}
+                    """,
+                    (limit,),
+                )
+                rows = cur.fetchall()
+            finally:
+                conn.close()
+        return [
+            {
+                "job_id": r[0],
+                "packet_id": r[1],
+                "title": r[2],
+                "provider": r[3],
+                "model": r[4],
+                "enable_prompt_caching": bool(r[5]),
+                "status": r[6],
+                "created_by": r[7],
+                "created_at": r[8],
+            }
+            for r in rows
+        ]
+
+    def update_job_status(self, job_id: str, status: str) -> None:
+        ph = self._placeholder()
+        with self._lock:
+            conn = self._connect()
+            try:
+                cur = conn.cursor()
+                cur.execute(f"UPDATE jobs SET status = {ph} WHERE job_id = {ph}", (status, job_id))
+                conn.commit()
+            finally:
+                conn.close()
+
+    def save_checkpoint(
+        self, job_id: str, step_name: str, payload: Dict[str, Any]
+    ) -> JobCheckpointRecord:
+        created_at = datetime.now(timezone.utc).isoformat()
+        payload_json = json.dumps(payload)
+        ph = self._placeholder()
+        with self._lock:
+            conn = self._connect()
+            try:
+                cur = conn.cursor()
+                if self.is_postgres:
+                    cur.execute(
+                        f"""
+                        INSERT INTO job_checkpoints (job_id, step_name, payload, created_at)
+                        VALUES ({ph}, {ph}, {ph}::jsonb, {ph}::timestamp)
+                        ON CONFLICT (job_id, step_name) DO UPDATE SET
+                            payload = EXCLUDED.payload,
+                            created_at = EXCLUDED.created_at
+                        """,
+                        (job_id, step_name, payload_json, created_at),
+                    )
+                else:
+                    cur.execute(
+                        f"""
+                        INSERT OR REPLACE INTO job_checkpoints (job_id, step_name, payload, created_at)
+                        VALUES ({ph}, {ph}, {ph}, {ph})
+                        """,
+                        (job_id, step_name, payload_json, created_at),
+                    )
+                conn.commit()
+            finally:
+                conn.close()
+        return JobCheckpointRecord(
+            job_id=job_id,
+            step_name=step_name,  # type: ignore[arg-type]
+            payload=payload,
+            created_at=created_at,
+        )
+
+    def get_checkpoints(self, job_id: str) -> Dict[str, JobCheckpointRecord]:
+        ph = self._placeholder()
+        with self._lock:
+            conn = self._connect()
+            try:
+                cur = conn.cursor()
+                cur.execute(
+                    f"""
+                    SELECT job_id, step_name, payload, created_at
+                    FROM job_checkpoints
+                    WHERE job_id = {ph}
+                    ORDER BY created_at ASC
+                    """,
+                    (job_id,),
+                )
+                rows = cur.fetchall()
+            finally:
+                conn.close()
+        out: Dict[str, JobCheckpointRecord] = {}
+        for r in rows:
+            raw_payload = r[2]
+            payload = raw_payload if isinstance(raw_payload, dict) else json.loads(raw_payload)
+            ts = r[3].isoformat() if hasattr(r[3], "isoformat") else str(r[3])
+            rec = JobCheckpointRecord(
+                job_id=r[0],
+                step_name=r[1],  # type: ignore[arg-type]
+                payload=payload,
+                created_at=ts,
+            )
+            out[r[1]] = rec
+        return out
+
+    # ------------------------------------------------------------------
+    # Workflow Runs & Audit Events
+    # ------------------------------------------------------------------
     def save_run(self, run: WorkflowRunResult) -> None:
         ph = self._placeholder()
         with self._lock:

@@ -1,86 +1,130 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 440" width="1300" height="440">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 460" width="1320" height="460">
   <defs>
     <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#18181B" stroke-width="2" stroke-linecap="round"/>
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#1C1530" stroke-width="2" stroke-linecap="round"/>
     </marker>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#6D28D9" fill-opacity="0.14"/>
+    </pattern>
   </defs>
-  <rect x="0" y="0" width="1300" height="440" rx="10" fill="#FAF8FF"/>
-  <text x="36" y="42" font-family="system-ui, -apple-system, sans-serif" font-size="21" font-weight="800" fill="#141413">Claude Enterprise Workflows — Full-Stack Knowledge &amp; Contradiction Studio</text>
-  <text x="36" y="65" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#52514E">FastAPI + SSE Streaming + JWT + Anthropic API &amp; AWS Bedrock Prompt-Caching Adapter + MCP + PostgreSQL</text>
-  <text x="36" y="98" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#52514E">1. AUTH &amp; PACKET INGEST</text>
-  <text x="340" y="98" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#52514E">2. CLAUDE + BEDROCK ADAPTER</text>
-  <text x="674" y="98" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#52514E">3. VERIFICATION &amp; PERSISTENCE</text>
-  <text x="1010" y="98" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#52514E">4. STREAMING UI &amp; CI</text>
-  <path d="M 272.0 173.0 C 306.0 173.0, 306.0 173.0, 336.0 173.0" fill="none" stroke="#18181B" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr)"/>
-  <rect x="267.0" y="156.0" width="78.0" height="17" rx="4" fill="#FFFFFF" stroke="#18181B" stroke-width="1.2"/>
-  <text x="306.0" y="168.0" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#141413">SSE stream</text>
-  <path d="M 272.0 309.5 C 306.0 309.5, 306.0 173.0, 336.0 173.0" fill="none" stroke="#18181B" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr)"/>
-  <rect x="268.0" y="224.2" width="76.0" height="17" rx="4" fill="#FFFFFF" stroke="#18181B" stroke-width="1.2"/>
-  <text x="306.0" y="236.2" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#141413">doc spans</text>
-  <line x1="472.0" y1="231.0" x2="472.0" y2="260.0" stroke="#18181B" stroke-width="2" marker-end="url(#arr)"/>
-  <path d="M 604.0 309.5 C 639.0 309.5, 639.0 173.0, 670.0 173.0" fill="none" stroke="#18181B" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr)"/>
-  <rect x="593.6" y="224.2" width="90.8" height="17" rx="4" fill="#FFFFFF" stroke="#18181B" stroke-width="1.2"/>
-  <text x="639.0" y="236.2" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#141413">draft claims</text>
-  <line x1="807.0" y1="231.0" x2="807.0" y2="260.0" stroke="#18181B" stroke-width="2" marker-end="url(#arr)"/>
-  <path d="M 940.0 173.0 C 975.0 173.0, 975.0 173.0, 1006.0 173.0" fill="none" stroke="#18181B" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr)"/>
-  <rect x="936.0" y="156.0" width="78.0" height="17" rx="4" fill="#FFFFFF" stroke="#18181B" stroke-width="1.2"/>
-  <text x="975.0" y="168.0" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#141413">cited JSON</text>
-  <path d="M 940.0 309.5 C 975.0 309.5, 975.0 173.0, 1006.0 173.0" fill="none" stroke="#18181B" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr)"/>
-  <rect x="937.0" y="224.2" width="76.0" height="17" rx="4" fill="#FFFFFF" stroke="#18181B" stroke-width="1.2"/>
-  <text x="975.0" y="236.2" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#141413">audit log</text>
-  <line x1="1136.0" y1="231.0" x2="1136.0" y2="260.0" stroke="#18181B" stroke-width="2" marker-end="url(#arr)"/>
-  <rect x="40" y="119" width="236" height="116" rx="8" fill="#18181B"/>
-  <rect x="36" y="115" width="236" height="116" rx="8" fill="#EDE9FE" stroke="#7C3AED" stroke-width="2.2"/>
-  <text x="50" y="141" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">FastAPI REST + JWT Auth</text>
-  <text x="50" y="161" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Multi-doc packet upload</text>
-  <text x="50" y="177" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">SOPs, vendor MSAs, runbooks</text>
-  <text x="50" y="193" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Typed SSE event stream:</text>
-  <text x="50" y="209" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">retrieve -&gt; synth -&gt; verify -&gt; out</text>
-  <rect x="40" y="266" width="236" height="95" rx="8" fill="#18181B"/>
-  <rect x="36" y="262" width="236" height="95" rx="8" fill="#FCE7F3" stroke="#DB2777" stroke-width="2.2"/>
-  <text x="50" y="288" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">MCP Document Server</text>
-  <text x="50" y="308" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Exact (doc_id, span_start/end)</text>
-  <text x="50" y="324" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Cross-doc clause search</text>
-  <text x="50" y="340" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">250/250 schema-validated calls</text>
-  <rect x="344" y="119" width="264" height="116" rx="8" fill="#18181B"/>
-  <rect x="340" y="115" width="264" height="116" rx="8" fill="#E0E7FF" stroke="#4338CA" stroke-width="2.2"/>
-  <text x="354" y="141" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">Unified Provider Layer</text>
-  <text x="354" y="161" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Anthropic Direct + AWS Bedrock</text>
-  <text x="354" y="177" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Ephemeral prompt caching</text>
-  <text x="354" y="193" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">429/529 backoff &amp; circuit break</text>
-  <text x="354" y="209" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">-66.5% cost ($0.062 -&gt; $0.021)</text>
-  <rect x="344" y="266" width="264" height="95" rx="8" fill="#18181B"/>
-  <rect x="340" y="262" width="264" height="95" rx="8" fill="#CFFAFE" stroke="#0891B2" stroke-width="2.2"/>
-  <text x="354" y="288" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">Obligation &amp; Conflict Diff</text>
-  <text x="354" y="308" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Extracts structured obligations</text>
-  <text x="354" y="324" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Detects cross-doc SLA/DPA diffs</text>
-  <text x="354" y="340" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">100% contradiction recall</text>
-  <rect x="678" y="119" width="266" height="116" rx="8" fill="#18181B"/>
-  <rect x="674" y="115" width="266" height="116" rx="8" fill="#DCFCE7" stroke="#15803D" stroke-width="2.2"/>
-  <text x="688" y="141" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">Span Verification Gate</text>
-  <text x="688" y="161" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Verifies every claim against</text>
-  <text x="688" y="177" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">verbatim document byte offsets</text>
-  <text x="688" y="193" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Rejects ungrounded claims:</text>
-  <text x="688" y="209" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">13/13 hallucination probes blocked</text>
-  <rect x="678" y="266" width="266" height="95" rx="8" fill="#18181B"/>
-  <rect x="674" y="262" width="266" height="95" rx="8" fill="#FEF3C7" stroke="#B45309" stroke-width="2.2"/>
-  <text x="688" y="288" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">PostgreSQL / SQLite Audit</text>
-  <text x="688" y="308" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Persisted audit trails &amp; diffs</text>
-  <text x="688" y="324" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Reload-safe workflow state</text>
-  <text x="688" y="340" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Docker Compose w/ Postgres 16</text>
-  <rect x="1014" y="119" width="252" height="116" rx="8" fill="#18181B"/>
-  <rect x="1010" y="115" width="252" height="116" rx="8" fill="#EDE9FE" stroke="#7C3AED" stroke-width="2.2"/>
-  <text x="1024" y="141" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">Create UI Pro (Prism)</text>
-  <text x="1024" y="161" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Live SSE ChainOfThought UI</text>
-  <text x="1024" y="177" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Anthropic &lt;-&gt; Bedrock toggle</text>
-  <text x="1024" y="193" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Side-by-side Diff &amp; Span Viewer</text>
-  <text x="1024" y="209" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Caching Benchmark Sparklines</text>
-  <rect x="1014" y="266" width="252" height="95" rx="8" fill="#18181B"/>
-  <rect x="1010" y="262" width="252" height="95" rx="8" fill="#F4F4F5" stroke="#18181B" stroke-width="2.2"/>
-  <text x="1024" y="288" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">36 Pytest + AWS Deploy</text>
-  <text x="1024" y="308" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">25 deterministic packet checks</text>
-  <text x="1024" y="324" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">GitHub Actions CI + Docker</text>
-  <text x="1024" y="340" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">S3 OAC + CloudFront + Lambda</text>
-  <rect x="36" y="388" width="1226" height="32" rx="6" fill="#6D28D9"/>
-  <text x="54" y="409" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#F5F3FF">Measured (25 multi-doc packets): 250/250 (100%) Schema Pass | 100% Citation Acc (359/359) | -85.4% Cached p95 | -66.5% Token Cost ($0.0207)</text>
+
+  <!-- Canvas -->
+  <rect x="0" y="0" width="1320" height="460" rx="10" fill="#FAF8FF"/>
+  <rect x="0" y="0" width="1320" height="460" rx="10" fill="url(#dots)"/>
+
+  <!-- Header -->
+  <text x="36" y="42" font-family="system-ui, -apple-system, sans-serif" font-size="21" font-weight="800" fill="#171226">Claude Enterprise Workflows — Multi-PDF Audit, Prompt Caching &amp; Resumable SSE</text>
+  <text x="36" y="64" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#4C4363">pypdf Ingestion · Unified Anthropic/Bedrock Adapter (Claude Haiku 4.5 &amp; Sonnet 4.6) · tenacity · PostgreSQL job_checkpoints · Verbatim Verifier · Docker/K8s/CI</text>
+
+  <!-- Column Headers -->
+  <text x="36" y="98" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#6D28D9">1. PDF UPLOAD &amp; AUTH</text>
+  <text x="352" y="98" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#6D28D9">2. UNIFIED CLAUDE ADAPTER</text>
+  <text x="688" y="98" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#6D28D9">3. VERIFIER &amp; CHECKPOINTS</text>
+  <text x="1024" y="98" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#6D28D9">4. WORKBENCH, K8S &amp; CI</text>
+
+  <!-- Connectors -->
+  <!-- Col 1 Top -> Col 1 Bottom -->
+  <line x1="160" y1="234" x2="160" y2="268" stroke="#1C1530" stroke-width="2" marker-end="url(#arr)"/>
+  <!-- Col 1 Bottom -> Col 2 Top -->
+  <path d="M 284 322 C 318 322, 318 176, 348 176" fill="none" stroke="#1C1530" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+  <rect x="276" y="236" width="84" height="18" rx="4" fill="#FFFFFF" stroke="#1C1530" stroke-width="1.2"/>
+  <text x="318" y="248.5" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#171226">char offsets</text>
+
+  <!-- Col 2 Top -> Col 2 Bottom -->
+  <line x1="486" y1="234" x2="486" y2="268" stroke="#1C1530" stroke-width="2" marker-end="url(#arr)"/>
+  <!-- Col 2 Bottom -> Col 3 Top -->
+  <path d="M 620 322 C 654 322, 654 176, 684 176" fill="none" stroke="#1C1530" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+  <rect x="610" y="236" width="88" height="18" rx="4" fill="#FFFFFF" stroke="#1C1530" stroke-width="1.2"/>
+  <text x="654" y="248.5" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#171226">raw quotes</text>
+
+  <!-- Col 3 Top -> Col 3 Bottom -->
+  <line x1="822" y1="234" x2="822" y2="268" stroke="#1C1530" stroke-width="2" marker-end="url(#arr)"/>
+  <!-- Col 3 Bottom -> Col 4 Top (Resumable SSE) -->
+  <path d="M 956 322 C 990 322, 990 176, 1020 176" fill="none" stroke="#6D28D9" stroke-width="2.1" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+  <rect x="945" y="236" width="90" height="18" rx="4" fill="#EDE9FE" stroke="#6D28D9" stroke-width="1.3"/>
+  <text x="990" y="248.5" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.2" font-weight="700" fill="#6D28D9">SSE replay</text>
+
+  <!-- Col 3 Top -> Col 4 Top (Verified JSON) -->
+  <path d="M 956 176 C 986 176, 986 176, 1020 176" fill="none" stroke="#1C1530" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+  <rect x="946" y="156" width="88" height="18" rx="4" fill="#FFFFFF" stroke="#1C1530" stroke-width="1.2"/>
+  <text x="990" y="168.5" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.2" font-weight="700" fill="#171226">verified JSON</text>
+
+  <!-- Col 4 Top -> Col 4 Bottom -->
+  <line x1="1154" y1="234" x2="1154" y2="268" stroke="#1C1530" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Box 1A: FastAPI + PyJWT -->
+  <rect x="40" y="120" width="248" height="118" rx="8" fill="#1C1530"/>
+  <rect x="36" y="116" width="248" height="118" rx="8" fill="#EDE9FE" stroke="#6D28D9" stroke-width="2.2"/>
+  <text x="50" y="142" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800" fill="#171226">FastAPI REST + PyJWT Auth</text>
+  <text x="50" y="162" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">POST /api/jobs/upload (2-5 PDFs)</text>
+  <text x="50" y="178" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">POST /api/jobs (JSON packets)</text>
+  <text x="50" y="194" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">HS256 JWT (/api/auth/token)</text>
+  <text x="50" y="210" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">REQUIRE_AUTH=1 bearer guard</text>
+
+  <!-- Box 1B: Multi-PDF Parser -->
+  <rect x="40" y="274" width="248" height="106" rx="8" fill="#1C1530"/>
+  <rect x="36" y="270" width="248" height="106" rx="8" fill="#FCE7F3" stroke="#BE185D" stroke-width="2.2"/>
+  <text x="50" y="296" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800" fill="#171226">PDF Parser (pypdf) + MCP</text>
+  <text x="50" y="316" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">pypdf.PdfReader text extraction</text>
+  <text x="50" y="332" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Deterministic (start, end) offsets</text>
+  <text x="50" y="348" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">5 strict MCP JSON-RPC 2.0 tools</text>
+  <text x="50" y="364" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Step 1 checkpoint: ingesting</text>
+
+  <!-- Box 2A: Unified Claude Adapter -->
+  <rect x="356" y="120" width="268" height="118" rx="8" fill="#1C1530"/>
+  <rect x="352" y="116" width="268" height="118" rx="8" fill="#E0E7FF" stroke="#4338CA" stroke-width="2.2"/>
+  <text x="366" y="142" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800" fill="#171226">Unified Claude Adapter</text>
+  <text x="366" y="162" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">PROVIDER=anthropic | bedrock</text>
+  <text x="366" y="178" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Claude Haiku 4.5 &amp; Sonnet 4.6</text>
+  <text x="366" y="194" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">cache_control / cachePoint: default</text>
+  <text x="366" y="210" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">tenacity 429/529 jitter backoff</text>
+
+  <!-- Box 2B: 3-Step Prompt-Cached Workflow -->
+  <rect x="356" y="274" width="268" height="106" rx="8" fill="#1C1530"/>
+  <rect x="352" y="270" width="268" height="106" rx="8" fill="#CFFAFE" stroke="#0891B2" stroke-width="2.2"/>
+  <text x="366" y="296" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800" fill="#171226">3-Step Cached Extraction</text>
+  <text x="366" y="316" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Static toolConfig preserves prefix</text>
+  <text x="366" y="332" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">1. extract_obligations (cache write)</text>
+  <text x="366" y="348" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">2. detect_contradictions (cache read)</text>
+  <text x="366" y="364" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">3. compliance_audit_summary (read)</text>
+
+  <!-- Box 3A: Verbatim Citation Verifier -->
+  <rect x="692" y="120" width="268" height="118" rx="8" fill="#1C1530"/>
+  <rect x="688" y="116" width="268" height="118" rx="8" fill="#DCFCE7" stroke="#059669" stroke-width="2.2"/>
+  <text x="702" y="142" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800" fill="#171226">Verbatim Citation Verifier</text>
+  <text x="702" y="162" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Pydantic VerifiedCitation model:</text>
+  <text x="702" y="178" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">(doc_id, start_char, end_char, quote)</text>
+  <text x="702" y="194" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">doc_text[start:end] == quote gate</text>
+  <text x="702" y="210" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Drops fabricated quotes pre-save</text>
+
+  <!-- Box 3B: PostgreSQL Checkpoints -->
+  <rect x="692" y="274" width="268" height="106" rx="8" fill="#1C1530"/>
+  <rect x="688" y="270" width="268" height="106" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="2.2"/>
+  <text x="702" y="296" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800" fill="#171226">PostgreSQL job_checkpoints</text>
+  <text x="702" y="316" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">PK(job_id, step_name) + JSONB</text>
+  <text x="702" y="332" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">GET /jobs/{job_id}/stream (SSE)</text>
+  <text x="702" y="348" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Reload replays DB (replayed: true)</text>
+  <text x="702" y="364" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Zero duplicate Claude API billing</text>
+
+  <!-- Box 4A: Highlight & Replay Workbench -->
+  <rect x="1028" y="120" width="260" height="118" rx="8" fill="#1C1530"/>
+  <rect x="1024" y="116" width="260" height="118" rx="8" fill="#EDE9FE" stroke="#6D28D9" stroke-width="2.2"/>
+  <text x="1038" y="142" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800" fill="#171226">Highlight &amp; Replay UI</text>
+  <text x="1038" y="162" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">2-5 PDF drag-and-drop uploader</text>
+  <text x="1038" y="178" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Live SSE step trace + Reload button</text>
+  <text x="1038" y="194" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Clickable (start..end) span viewer</text>
+  <text x="1038" y="210" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Live 25-packet Bedrock SVG charts</text>
+
+  <!-- Box 4B: Docker, K8s & CI -->
+  <rect x="1028" y="274" width="260" height="106" rx="8" fill="#1C1530"/>
+  <rect x="1024" y="270" width="260" height="106" rx="8" fill="#F4F4F5" stroke="#1C1530" stroke-width="2.2"/>
+  <text x="1038" y="296" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800" fill="#171226">Docker, Kubernetes &amp; CI</text>
+  <text x="1038" y="316" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">docker-compose (API + PG16 + Web)</text>
+  <text x="1038" y="332" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">k8s/deployment.yaml (Probes + CM)</text>
+  <text x="1038" y="348" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">GitHub Actions: 38 Pytest (25 pkts)</text>
+  <text x="1038" y="364" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">AWS CloudFront OAC + Lambda URL</text>
+
+  <!-- Footer legend strip -->
+  <rect x="36" y="404" width="1248" height="36" rx="6" fill="#161124" stroke="#1C1530" stroke-width="1.5"/>
+  <text x="54" y="427" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="700" fill="#F5F3FF">PIPELINE STEPS:   [01] ingesting (pypdf)  --&gt;  [02] extracting (Claude + cachePoint + tenacity)  --&gt;  [03] verifying (VerifiedCitation)  --&gt;  [04] complete (Postgres job_checkpoints)</text>
 </svg>
