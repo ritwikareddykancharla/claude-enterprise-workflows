@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: claude-workflows-pg
+    environment:
+      POSTGRES_USER: studio
+      POSTGRES_PASSWORD: studio_password
+      POSTGRES_DB: claude_workflows
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U studio -d claude_workflows"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: claude-workflows-api
+    environment:
+      DATABASE_URL: postgresql://studio:studio_password@postgres:5432/claude_workflows
+      JWT_SECRET: ${JWT_SECRET:-claude-enterprise-workflows-docker-secret}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AWS_REGION: ${AWS_REGION:-us-west-2}
+      ENABLE_PROMPT_CACHING: "true"
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    image: node:22-alpine
+    container_name: claude-workflows-web
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0 --port 5173"
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
